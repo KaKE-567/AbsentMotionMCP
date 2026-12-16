@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - mcp-server
     paths:
       - 'shared/kotlin/**'
       - 'shared/res/**'
