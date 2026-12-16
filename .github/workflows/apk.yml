@@ -27,8 +27,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Fetch submodules
         run: |
-          git config submodule.third_party/FFamp.url https://github.com/Comett1225/FFamp.git
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config submodule.third_party/FFamp.url https://github.com/Comett1225/FFamp.git
           git submodule update --init --recursive --depth 1
       - name: Install the Android SDK
         run: |
