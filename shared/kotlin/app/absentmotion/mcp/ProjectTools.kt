@@ -321,6 +321,7 @@ internal object ProjectTools {
         tool("bookmarks_set", "Replace the project bookmarks with the given times in ms.", schema("times", "array", required = listOf("times"))) { b, a ->
             val e = McpTools.editorOf(b)
             val times = when (val raw = a.opt("times")) {
+                null -> emptyList()
                 is JSONArray -> List(raw.length()) { raw.optInt(it) }
                 is String -> raw.split(',').mapNotNull { it.trim().toIntOrNull() }
                 else -> emptyList()

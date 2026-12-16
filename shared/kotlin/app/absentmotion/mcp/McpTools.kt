@@ -89,12 +89,14 @@ class McpTools(private val bridge: McpBridge) {
         }
 
         fun strings(args: JSONObject, key: String): List<String> = when (val raw = args.opt(key)) {
+            null -> emptyList()
             is JSONArray -> List(raw.length()) { raw.optString(it) }.filter { it.isNotBlank() }
             is String -> raw.split(',').map { it.trim() }.filter { it.isNotEmpty() }
             else -> emptyList()
         }
 
         fun objects(args: JSONObject, key: String): List<JSONObject> = when (val raw = args.opt(key)) {
+            null -> emptyList()
             is JSONArray -> List(raw.length()) { raw.optJSONObject(it) }.filterNotNull()
             is JSONObject -> listOf(raw)
             else -> emptyList()
