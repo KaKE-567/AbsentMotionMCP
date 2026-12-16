@@ -17,6 +17,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.absentmotion.R
+import app.absentmotion.ui.AppDialog
 import app.absentmotion.library.AppSettings
 import app.absentmotion.mcp.McpRuntime
 import app.absentmotion.ui.theme.Am

@@ -63,7 +63,7 @@ internal object ProjectTools {
                 .put("height", JSONObject().put("type", "integer"))
                 .put("fps", JSONObject().put("type", "integer"))
                 .put("bgColor", JSONObject().put("type", "string").put("description", "#AARRGGBB"))
-                .put("open", JSONObject().put("type", "boolean"))) { b, a ->
+                .put("open", JSONObject().put("type", "boolean")))) { b, a ->
             val title = McpTools.string(a, "title", "MCP Project").take(80)
             val w = McpTools.int(a, "width", 1080).coerceIn(16, 8192)
             val h = McpTools.int(a, "height", 1920).coerceIn(16, 8192)
@@ -92,7 +92,7 @@ internal object ProjectTools {
                 .put("height", JSONObject().put("type", "integer"))
                 .put("fps", JSONObject().put("type", "integer"))
                 .put("bgColor", JSONObject().put("type", "string"))
-                .put("durationMs", JSONObject().put("type", "integer"))) { b, a ->
+                .put("durationMs", JSONObject().put("type", "integer")))) { b, a ->
             val e = McpTools.editorOf(b)
             e.edit { s ->
                 var next = s
@@ -118,7 +118,7 @@ internal object ProjectTools {
         tool("layers_list", "List the layers of the open project with transforms, timing, text and effects.", JSONObject()
             .put("type", "object").put("properties", JSONObject()
                 .put("kind", JSONObject().put("type", "string").put("description", "filter by kind: shape, text, audio, embedScene, camera, model, nullobj, light"))
-                .put("includeHidden", JSONObject().put("type", "boolean"))) { b, a ->
+                .put("includeHidden", JSONObject().put("type", "boolean")))) { b, a ->
             val e = McpTools.editorOf(b)
             val kind = McpTools.optString(a, "kind")
             val hidden = McpTools.bool(a, "includeHidden", true)
@@ -151,7 +151,7 @@ internal object ProjectTools {
                 .put("font", JSONObject().put("type", "string"))
                 .put("textSize", JSONObject().put("type", "number"))
                 .put("locked", JSONObject().put("type", "boolean"))
-                .put("hidden", JSONObject().put("type", "boolean"))) { b, a ->
+                .put("hidden", JSONObject().put("type", "boolean")))) { b, a ->
             val e = McpTools.editorOf(b)
             val id = McpTools.layerIds(a, "id")?.firstOrNull() ?: throw ToolStop("id is required")
             McpTools.need(e.scene.layer(id) != null, "no layer $id")
@@ -192,7 +192,7 @@ internal object ProjectTools {
 
         tool("layer_delete", "Delete layers by id.", JSONObject()
             .put("type", "object").put("required", JSONArray().put("ids")).put("properties", JSONObject()
-                .put("ids", JSONObject().put("type", "array").put("items", JSONObject().put("type", "string")))) { b, a ->
+                .put("ids", JSONObject().put("type", "array").put("items", JSONObject().put("type", "string"))))) { b, a ->
             val e = McpTools.editorOf(b)
             val ids = McpTools.layerIds(a)?.takeIf { it.isNotEmpty() } ?: throw ToolStop("ids are required")
             e.edit { s -> ids.fold(s) { acc, id -> acc.remove(id) } }
@@ -215,7 +215,7 @@ internal object ProjectTools {
         tool("layer_reorder", "Move a layer to a new z-order index (0 = bottom).", JSONObject()
             .put("type", "object").put("required", JSONArray().put("id").put("index")).put("properties", JSONObject()
                 .put("id", JSONObject().put("type", "string"))
-                .put("index", JSONObject().put("type", "integer"))) { b, a ->
+                .put("index", JSONObject().put("type", "integer")))) { b, a ->
             val e = McpTools.editorOf(b)
             val id = McpTools.layerIds(a, "id")?.firstOrNull() ?: throw ToolStop("id is required")
             val index = McpTools.int(a, "index", 0)
@@ -232,7 +232,7 @@ internal object ProjectTools {
             .put("type", "object").put("properties", JSONObject()
                 .put("kind", JSONObject().put("type", "string").put("description", "video, image, audio or empty for all"))
                 .put("limit", JSONObject().put("type", "integer"))
-                .put("query", JSONObject().put("type", "string"))) { b, a ->
+                .put("query", JSONObject().put("type", "string")))) { b, a ->
             val kind = McpTools.optString(a, "kind")?.lowercase()
             val query = McpTools.optString(a, "query")?.lowercase()
             val limit = McpTools.int(a, "limit", 60).coerceIn(1, 500)
@@ -264,7 +264,7 @@ internal object ProjectTools {
                 .put("fromMs", JSONObject().put("type", "integer").put("description", "trim source start"))
                 .put("toMs", JSONObject().put("type", "integer").put("description", "trim source end"))
                 .put("durationMs", JSONObject().put("type", "integer").put("description", "still image duration"))
-                .put("label", JSONObject().put("type", "string"))) { b, a ->
+                .put("label", JSONObject().put("type", "string")))) { b, a ->
             val e = McpTools.editorOf(b)
             val uri = McpTools.string(a, "uri")
             val kind = McpTools.optString(a, "kind")?.lowercase()
@@ -347,7 +347,7 @@ internal object ProjectTools {
                 .put("startMs", JSONObject().put("type", "integer"))
                 .put("endMs", JSONObject().put("type", "integer"))
                 .put("rotation", JSONObject().put("type", "number"))
-                .put("label", JSONObject().put("type", "string"))) { b, a ->
+                .put("label", JSONObject().put("type", "string")))) { b, a ->
             val e = McpTools.editorOf(b)
             val sid = McpTools.string(a, "shape", ".rect")
             val def = app.absentmotion.model.ShapeCatalog.byId(sid) ?: throw ToolStop("unknown shape $sid; call shapes_list")
@@ -385,7 +385,7 @@ internal object ProjectTools {
                 .put("endMs", JSONObject().put("type", "integer"))
                 .put("rotation", JSONObject().put("type", "number"))
                 .put("stroke", JSONObject().put("type", "string").put("description", "#RRGGBB outline colour"))
-                .put("bold", JSONObject().put("type", "boolean"))) { b, a ->
+                .put("bold", JSONObject().put("type", "boolean")))) { b, a ->
             val e = McpTools.editorOf(b)
             val color = parseColor(withHash(McpTools.optString(a, "color") ?: "#ffffffff")) ?: 0xFFFFFFFF.toInt()
             val text = McpTools.string(a, "text")
@@ -424,7 +424,7 @@ internal object ProjectTools {
                 .put("text", JSONObject().put("type", "string"))
                 .put("font", JSONObject().put("type", "string"))
                 .put("size", JSONObject().put("type", "number"))
-                .put("color", JSONObject().put("type", "string"))) { b, a ->
+                .put("color", JSONObject().put("type", "string")))) { b, a ->
             val e = McpTools.editorOf(b)
             val id = McpTools.layerIds(a, "id")?.firstOrNull() ?: throw ToolStop("id is required")
             McpTools.need(e.scene.layer(id)?.kind == "text", "layer $id is not a text layer")

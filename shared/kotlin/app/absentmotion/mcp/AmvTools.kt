@@ -123,7 +123,7 @@ internal object AmvTools {
                 .put("bpm", JSONObject().put("type", "number"))
                 .put("segmentMs", JSONObject().put("type", "integer").put("description", "segment length for grid mode"))
                 .put("sensitivity", JSONObject().put("type", "number"))
-                .put("maxSegments", JSONObject().put("type", "integer"))) { b, a -> plan(b, a).toString() },
+                .put("maxSegments", JSONObject().put("type", "integer")))) { b, a -> plan(b, a).toString() },
 
         tool("amv_auto_edit", "Build an AMV edit in the open project: imports the clips and song, cuts clips to the beat grid, applies style transitions, in/out animations, effects, beat flashes, bookmarks and a title, then saves and returns a summary.", JSONObject()
             .put("type", "object").put("required", JSONArray().put("uris")).put("properties", JSONObject()
@@ -148,7 +148,7 @@ internal object AmvTools {
                 .put("markBeats", JSONObject().put("type", "boolean"))
                 .put("addTitle", JSONObject().put("type", "boolean"))
                 .put("save", JSONObject().put("type", "boolean"))
-                .put("planOnly", JSONObject().put("type", "boolean"))) { b, a -> autoEdit(b, a).toString() },
+                .put("planOnly", JSONObject().put("type", "boolean")))) { b, a -> autoEdit(b, a).toString() },
 
         tool("project_export", "Export the open project to the gallery with default settings or chosen options. Returns saved uris.", JSONObject()
             .put("type", "object").put("properties", JSONObject()
@@ -158,7 +158,7 @@ internal object AmvTools {
                 .put("quality", JSONObject().put("type", "number").put("description", "0..1"))
                 .put("codec", JSONObject().put("type", "string").put("description", "H264, Hevc, Av1, Vp9"))
                 .put("container", JSONObject().put("type", "string").put("description", "Mp4, Mov, WebM, Mkv"))
-                .put("name", JSONObject().put("type", "string"))) { b, a -> export(b, a) },
+                .put("name", JSONObject().put("type", "string")))) { b, a -> export(b, a) },
     )
 
     private fun tool(name: String, description: String, input: JSONObject, run: suspend (McpBridge, JSONObject) -> String): Tool =

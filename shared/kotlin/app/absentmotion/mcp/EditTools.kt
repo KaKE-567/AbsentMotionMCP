@@ -40,7 +40,7 @@ internal object EditTools {
             .put("type", "object").put("properties", JSONObject()
                 .put("query", JSONObject().put("type", "string"))
                 .put("category", JSONObject().put("type", "string"))
-                .put("limit", JSONObject().put("type", "integer"))) { b, a ->
+                .put("limit", JSONObject().put("type", "integer")))) { b, a ->
             val e = McpTools.editorOf(b)
             val catalog = e.engine.effects.value
             val query = McpTools.optString(a, "query")?.lowercase()
@@ -68,7 +68,7 @@ internal object EditTools {
                 .put("layerId", JSONObject().put("type", "string"))
                 .put("effectId", JSONObject().put("type", "string"))
                 .put("params", JSONObject().put("type", "object").put("description", "param id -> value"))
-                .put("preset", JSONObject().put("type", "string"))) { b, a ->
+                .put("preset", JSONObject().put("type", "string")))) { b, a ->
             val e = McpTools.editorOf(b)
             val layerId = McpTools.layerIds(a, "layerId")?.firstOrNull() ?: throw ToolStop("layerId is required")
             val catalog = e.engine.effects.value
@@ -96,7 +96,7 @@ internal object EditTools {
                 .put("layerId", JSONObject().put("type", "string"))
                 .put("index", JSONObject().put("type", "integer"))
                 .put("effectId", JSONObject().put("type", "string"))
-                .put("params", JSONObject().put("type", "object"))) { b, a ->
+                .put("params", JSONObject().put("type", "object")))) { b, a ->
             val e = McpTools.editorOf(b)
             val layerId = McpTools.layerIds(a, "layerId")?.firstOrNull() ?: throw ToolStop("layerId is required")
             val layer = e.scene.layer(layerId) ?: throw ToolStop("no layer $layerId")
@@ -117,7 +117,7 @@ internal object EditTools {
         tool("effect_remove", "Remove an effect from a layer by index.", JSONObject()
             .put("type", "object").put("required", JSONArray().put("layerId").put("index")).put("properties", JSONObject()
                 .put("layerId", JSONObject().put("type", "string"))
-                .put("index", JSONObject().put("type", "integer"))) { b, a ->
+                .put("index", JSONObject().put("type", "integer")))) { b, a ->
             val e = McpTools.editorOf(b)
             val layerId = McpTools.layerIds(a, "layerId")?.firstOrNull() ?: throw ToolStop("layerId is required")
             val index = McpTools.int(a, "index", -1)
@@ -139,7 +139,7 @@ internal object EditTools {
                 .put("layerId", JSONObject().put("type", "string"))
                 .put("property", JSONObject().put("type", "string"))
                 .put("effectIndex", JSONObject().put("type", "integer").put("description", "set an effect parameter by index"))
-                .put("keys", JSONObject().put("type", "array").put("items", JSONObject().put("type", "object")))) { b, a ->
+                .put("keys", JSONObject().put("type", "array").put("items", JSONObject().put("type", "object"))))) { b, a ->
             val e = McpTools.editorOf(b)
             val layerId = McpTools.layerIds(a, "layerId")?.firstOrNull() ?: throw ToolStop("layerId is required")
             val property = McpTools.string(a, "property")
@@ -178,7 +178,7 @@ internal object EditTools {
                 .put("ids", JSONObject().put("type", "array").put("items", JSONObject().put("type", "string")))
                 .put("slot", JSONObject().put("type", "string"))
                 .put("animation", JSONObject().put("type", "string"))
-                .put("durationMs", JSONObject().put("type", "integer"))) { b, a ->
+                .put("durationMs", JSONObject().put("type", "integer")))) { b, a ->
             val e = McpTools.editorOf(b)
             val ids = McpTools.layerIds(a) ?: McpTools.layerIds(a, "layerId") ?: throw ToolStop("layerId is required")
             val slot = when (McpTools.string(a, "slot", "in").lowercase()) {
@@ -208,7 +208,7 @@ internal object EditTools {
                 .put("firstId", JSONObject().put("type", "string"))
                 .put("secondId", JSONObject().put("type", "string"))
                 .put("kind", JSONObject().put("type", "string"))
-                .put("durationMs", JSONObject().put("type", "integer"))) { b, a ->
+                .put("durationMs", JSONObject().put("type", "integer")))) { b, a ->
             val e = McpTools.editorOf(b)
             val from = McpTools.layerIds(a, "firstId")?.firstOrNull() ?: throw ToolStop("firstId is required")
             val to = McpTools.layerIds(a, "secondId")?.firstOrNull() ?: throw ToolStop("secondId is required")
@@ -229,7 +229,7 @@ internal object EditTools {
         tool("layer_split", "Split a layer at a time in ms into two layers on the same track.", JSONObject()
             .put("type", "object").put("required", JSONArray().put("layerId").put("atMs")).put("properties", JSONObject()
                 .put("layerId", JSONObject().put("type", "string"))
-                .put("atMs", JSONObject().put("type", "integer"))) { b, a ->
+                .put("atMs", JSONObject().put("type", "integer")))) { b, a ->
             val e = McpTools.editorOf(b)
             val layerId = McpTools.layerIds(a, "layerId")?.firstOrNull() ?: throw ToolStop("layerId is required")
             val atMs = McpTools.int(a, "atMs", e.timeMs)
@@ -249,7 +249,7 @@ internal object EditTools {
             .put("type", "object").put("required", JSONArray().put("layerId")).put("properties", JSONObject()
                 .put("layerId", JSONObject().put("type", "string"))
                 .put("startMs", JSONObject().put("type", "integer"))
-                .put("endMs", JSONObject().put("type", "integer"))) { b, a ->
+                .put("endMs", JSONObject().put("type", "integer")))) { b, a ->
             val e = McpTools.editorOf(b)
             val layerId = McpTools.layerIds(a, "layerId")?.firstOrNull() ?: throw ToolStop("layerId is required")
             McpTools.need(e.scene.layer(layerId) != null, "no layer $layerId")
@@ -265,7 +265,7 @@ internal object EditTools {
         tool("layer_speed", "Set a layer's playback speed (video/audio/layer). 1.0 normal, 0.5 half, 2.0 double.", JSONObject()
             .put("type", "object").put("required", JSONArray().put("layerId").put("speed")).put("properties", JSONObject()
                 .put("layerId", JSONObject().put("type", "string"))
-                .put("speed", JSONObject().put("type", "number"))) { b, a ->
+                .put("speed", JSONObject().put("type", "number")))) { b, a ->
             val e = McpTools.editorOf(b)
             val layerId = McpTools.layerIds(a, "layerId")?.firstOrNull() ?: throw ToolStop("layerId is required")
             val speed = McpTools.float(a, "speed", 1f).coerceIn(0.05f, 100f)
@@ -279,7 +279,7 @@ internal object EditTools {
         tool("layer_color", "Set a layer's solid fill colour (shapes, text and filled layers).", JSONObject()
             .put("type", "object").put("required", JSONArray().put("layerId").put("color")).put("properties", JSONObject()
                 .put("layerId", JSONObject().put("type", "string"))
-                .put("color", JSONObject().put("type", "string"))) { b, a ->
+                .put("color", JSONObject().put("type", "string")))) { b, a ->
             val e = McpTools.editorOf(b)
             val layerId = McpTools.layerIds(a, "layerId")?.firstOrNull() ?: throw ToolStop("layerId is required")
             val c = McpTools.string(a, "color")
@@ -294,7 +294,7 @@ internal object EditTools {
                 .put("layerId", JSONObject().put("type", "string"))
                 .put("sensitivity", JSONObject().put("type", "number"))
                 .put("band", JSONObject().put("type", "string"))
-                .put("mode", JSONObject().put("type", "string"))) { b, a ->
+                .put("mode", JSONObject().put("type", "string")))) { b, a ->
             val e = McpTools.editorOf(b)
             val s = e.scene
             val layer = audioLayerOf(s, a)
@@ -311,7 +311,7 @@ internal object EditTools {
                 .put("sensitivity", JSONObject().put("type", "number"))
                 .put("band", JSONObject().put("type", "string"))
                 .put("mode", JSONObject().put("type", "string"))
-                .put("replace", JSONObject().put("type", "boolean"))) { b, a ->
+                .put("replace", JSONObject().put("type", "boolean")))) { b, a ->
             val e = McpTools.editorOf(b)
             val s = e.scene
             val layer = audioLayerOf(s, a)
@@ -325,7 +325,7 @@ internal object EditTools {
             .put("type", "object").put("properties", JSONObject()
                 .put("atMs", JSONObject().put("type", "integer"))
                 .put("width", JSONObject().put("type", "integer"))
-                .put("height", JSONObject().put("type", "integer"))) { b, a ->
+                .put("height", JSONObject().put("type", "integer")))) { b, a ->
             val e = McpTools.editorOf(b)
             val s = e.scene
             val at = McpTools.int(a, "atMs", e.timeMs).coerceIn(0, maxOf(s.totalTime - 1, 0))
