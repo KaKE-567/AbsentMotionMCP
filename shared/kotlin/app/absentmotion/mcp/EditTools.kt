@@ -409,7 +409,7 @@ internal object EditTools {
             "switch" -> if (value is Boolean) value.toString() else if (numberOf(value) != 0f) "true" else "false"
             "choice" -> when (value) {
                 is Number -> value.toInt().toString()
-                is String -> value.toIntOrNull()?.toString() ?: (p?.options ?: emptyList()).indexOfFirst { it.equals(value, ignoreCase = true) }.takeIf { it >= 0 }?.toString() ?: value
+                is String -> value.toIntOrNull()?.toString() ?: p.options.indexOfFirst { it.equals(value, ignoreCase = true) }.takeIf { it >= 0 }?.toString() ?: value
                 else -> value.toString()
             }
             else -> when (value) {
@@ -426,7 +426,7 @@ internal object EditTools {
 
     private fun patchRaw(instance: XmlNode, params: JSONObject): XmlNode = instance.copy(children = instance.children.map { c ->
         val name = c["name"] ?: ""
-        if (c.name == "property" && params.has(name)) c.with("value", params.opt(name).toString()) else c
+        if (c.name == "property" && params.has(name)) c.with("value", params.opt(name)?.toString() ?: "") else c
     })
 
     private fun Layer.withEffectKeys(index: Int, property: String, keys: List<Keyframe>): Layer =

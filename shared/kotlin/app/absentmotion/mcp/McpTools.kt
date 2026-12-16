@@ -81,7 +81,7 @@ class McpTools(private val bridge: McpBridge) {
         } ?: fallback
 
         fun bool(args: JSONObject, key: String, fallback: Boolean): Boolean = when (val raw = args.opt(key)) {
-            null, JSONObject.NULL -> fallback
+            null -> fallback
             is Boolean -> raw
             is String -> raw.lowercase() in listOf("true", "1", "yes", "on")
             is Number -> raw.toDouble() != 0.0
@@ -101,7 +101,7 @@ class McpTools(private val bridge: McpBridge) {
         }
 
         fun layerIds(args: JSONObject, key: String = "ids"): List<Long>? = when (val raw = args.opt(key)) {
-            null, JSONObject.NULL -> null
+            null -> null
             is JSONArray -> List(raw.length()) { raw.optLong(it) }.filter { it != 0L }
             is String -> raw.split(',').mapNotNull { it.trim().toLongOrNull() }.filter { it != 0L }
             is Number -> listOf(raw.toLong())

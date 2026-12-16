@@ -378,10 +378,11 @@ internal object AmvTools {
                     val kind = TransitionKind.of(kindName) ?: TransitionKind.CrossDissolve
                     s = s.withTransition(clips[idx - 1], clips[idx], kind, transitionMs).scene
                 }
-                if (addTitle && title != null && clips.isNotEmpty()) {
+                if (addTitle && clips.isNotEmpty()) {
                     val endTitle = minOf(alignedEnd, alignedStart + (segments.firstOrNull()?.let { it.second - it.first } ?: 2000) * 2).coerceAtLeast(alignedStart + 300)
+                    val heading = title
                     var tl = Layer(XmlNode("text", linkedMapOf(
-                        "id" to "${Layer.newId()}", "label" to title.take(40),
+                        "id" to "${Layer.newId()}", "label" to heading.take(40),
                         "startTime" to "$alignedStart", "endTime" to "$endTitle",
                         "fillType" to "color", "mediaFillMode" to "fill",
                         "size" to formatFloats(floatArrayOf(style.titleSize)),
@@ -390,7 +391,7 @@ internal object AmvTools {
                     )))
                         .withTransform("location", s.width / 2f, s.height * 0.14f, 0f)
                         .withFill("color", parseColor(style.titleColor) ?: 0xFFFFFFFF.toInt())
-                        .withContent(title)
+                        .withContent(heading)
                     style.titleStroke?.let { sc ->
                         parseColor(sc)?.let { c ->
                             tl = tl.copy(node = tl.node.copy(children = tl.node.children + XmlNode("border", mapOf("direction" to "outside", "id" to "1"),
