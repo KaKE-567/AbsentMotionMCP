@@ -56,6 +56,7 @@ object McpRuntime {
             boundPort = port
             lastError = null
             toolCount = tools.descriptors().length()
+            McpKeepAlive.start(b.context, port)
             Log.i("AMMcp", "server started on 0.0.0.0:$port with $toolCount tools")
         } else {
             running = false
@@ -69,6 +70,7 @@ object McpRuntime {
     fun stop() {
         server?.stop()
         server = null
+        bridge?.context?.let { McpKeepAlive.stop(it) }
         if (running) {
             running = false
             boundPort = 0

@@ -243,7 +243,7 @@ class McpServer(
             .put("protocolVersion", chosen)
             .put("capabilities", JSONObject().put("tools", JSONObject()))
             .put("serverInfo", JSONObject().put("name", SERVER_NAME).put("version", app.absentmotion.BuildConfig.VERSION_NAME))
-            .put("instructions", "AbsentMotion video editor. Use projects_list or project_info to see what is open, amv_plan and amv_auto_edit to build an AMV edit, and the layer/effect/keyframe/text tools to edit more.")
+            .put("instructions", "AbsentMotion video editor. Use projects_list / project_info to inspect, project_create or project_open, then edit with the layer, effect, keyframe, animation, transition, beats and text tools. frame_preview returns an image you can look at to check your work.")
     }
 
     private fun call(params: JSONObject): JSONObject {
@@ -254,7 +254,7 @@ class McpServer(
             val text = runBlocking { methods.tools.dispatch(name, args) }
             Log.i(TAG, "$name ok in ${(System.nanoTime() - started) / 1_000_000} ms")
             JSONObject()
-                .put("content", JSONArray().put(JSONObject().put("type", "text").put("text", text)))
+                .put("content", contentOf(text))
                 .put("isError", false)
         } catch (e: JsonRpcError) {
             throw e
@@ -267,6 +267,26 @@ class McpServer(
                 .put("content", JSONArray().put(JSONObject().put("type", "text").put("text", message.take(2000))))
                 .put("isError", true)
         }
+    }
+
+    private fun contentOf(text: String): JSONArray {
+        val blocks = JSONArray()
+        val parsed = runCatching { JSONObject(text) }.getOrNull()
+        val imagePath = parsed?.optString("image")?.takeIf { it.isNotBlank() }
+        if (parsed != null && imagePath != null) {
+            val bytes = runCatching { java.io.File(imagePath).readBytes() }.getOrNull()
+            if (bytes != null && bytes.isNotEmpty()) {
+                blocks.put(JSONObject().put("type", "image")
+                    .put("data", java.util.Base64.getEncoder().encodeToString(bytes))
+                    .put("mimeType", parsed.optString("mime", "image/png")))
+            }
+            val summary = JSONObject(parsed.toString())
+            summary.remove("image")
+            blocks.put(JSONObject().put("type", "text").put("text", summary.toString()))
+            return blocks
+        }
+        blocks.put(JSONObject().put("type", "text").put("text", text))
+        return blocks
     }
 
     private fun result(id: Any?, value: JSONObject): JSONObject = JSONObject()

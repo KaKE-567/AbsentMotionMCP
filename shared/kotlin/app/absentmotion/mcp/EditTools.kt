@@ -27,6 +27,7 @@ import app.absentmotion.model.withKeyframes
 import app.absentmotion.model.withLayerSpeed
 import app.absentmotion.model.withNormalSpeed
 import app.absentmotion.model.withSplit
+import app.absentmotion.model.withSpeedCurve
 import app.absentmotion.model.withTransition
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -323,7 +324,7 @@ internal object EditTools {
             JSONObject().put("added", added).put("bpm", analysis.bpm).put("bookmarks", JSONArray(e.scene.bookmarks)).toString()
         },
 
-        tool("frame_preview", "Render the open project at a time (ms) to a PNG file and return its path (for checking the look).", JSONObject()
+        tool("frame_preview", "Render the open project at a time (ms). Returns the PNG as an image you can look at, plus a summary text.", JSONObject()
             .put("type", "object").put("properties", JSONObject()
                 .put("atMs", JSONObject().put("type", "integer"))
                 .put("width", JSONObject().put("type", "integer"))
@@ -339,7 +340,88 @@ internal object EditTools {
             val file = File(dir, "preview-${e.projectId}-$at.png")
             val ok = e.engine.stillPng(s, at, w, h, file)
             McpTools.need(ok && file.isFile, "could not render the preview frame")
-            JSONObject().put("path", file.absolutePath).put("atMs", at).put("width", w).put("height", h).toString()
+            JSONObject().put("image", file.absolutePath).put("mime", "image/png")
+                .put("atMs", at).put("width", w).put("height", h).toString()
+        },
+
+        tool("layer_blend", "Set a layer's blending mode. modes: normal, multiply, darken, darker-color, color-burn, linear-burn, screen, lighten, lighter-color, color-dodge, linear-dodge, overlay, soft-light, hard-light, soft-overlay, vivid-light, linear-light, pin-light, diff, exclusion, subtract, divide, hue, saturation, color, luminance, mask, exclude.", JSONObject()
+            .put("type", "object").put("required", JSONArray().put("ids").put("mode")).put("properties", JSONObject()
+                .put("ids", JSONObject().put("type", "array").put("items", JSONObject().put("type", "string")))
+                .put("mode", JSONObject().put("type", "string")))) { b, a ->
+            val e = McpTools.editorOf(b)
+            val ids = McpTools.layerIds(a)?.takeIf { it.isNotEmpty() } ?: throw ToolStop("ids are required")
+            val mode = McpTools.string(a, "mode", "normal").lowercase()
+            val known = setOf("normal","multiply","darken","darker-color","color-burn","linear-burn","screen","lighten","lighter-color","color-dodge","linear-dodge","overlay","soft-light","hard-light","soft-overlay","vivid-light","linear-light","pin-light","diff","exclusion","subtract","divide","hue","saturation","color","luminance","mask","exclude")
+            McpTools.need(mode in known, "unknown blend mode $mode")
+            e.edit { s -> ids.fold(s) { acc, id -> acc.update(id) { l -> l.copy(node = l.node.with("blending", mode.takeUnless { it == "normal" })) } } }
+            JSONObject().put("blended", JSONArray(ids.map { it.toString() })).put("mode", mode).toString()
+        },
+
+        tool("layer_mask", "Make a layer a clipping mask (it clips to the layer directly below) or clear it.", JSONObject()
+            .put("type", "object").put("required", JSONArray().put("id")).put("properties", JSONObject()
+                .put("id", JSONObject().put("type", "string"))
+                .put("on", JSONObject().put("type", "boolean")))) { b, a ->
+            val e = McpTools.editorOf(b)
+            val id = McpTools.layerIds(a, "id")?.firstOrNull() ?: throw ToolStop("id is required")
+            val on = McpTools.bool(a, "on", true)
+            e.edit { s -> s.update(id) { l -> l.copy(node = l.node.with("clippingMask", if (on) "true" else null)) } }
+            JSONObject().put("id", id.toString()).put("clippingMask", on).toString()
+        },
+
+        tool("layer_parent", "Parent layers to a target layer (children follow its transforms).", JSONObject()
+            .put("type", "object").put("required", JSONArray().put("ids").put("parent")).put("properties", JSONObject()
+                .put("ids", JSONObject().put("type", "array").put("items", JSONObject().put("type", "string")))
+                .put("parent", JSONObject().put("type", "string")))) { b, a ->
+            val e = McpTools.editorOf(b)
+            val ids = McpTools.layerIds(a)?.takeIf { it.isNotEmpty() } ?: throw ToolStop("ids are required")
+            val parent = McpTools.layerIds(a, "parent")?.firstOrNull() ?: throw ToolStop("parent is required")
+            McpTools.need(e.scene.layer(parent) != null, "no parent layer $parent")
+            e.edit { s -> ids.fold(s) { acc, id -> if (id == parent) acc else acc.update(id) { l -> l.copy(node = l.node.with("parent", "$parent")) } } }
+            JSONObject().put("parented", JSONArray(ids.map { it.toString() })).put("parent", parent.toString()).toString()
+        },
+
+        tool("speed_curve", "Set a speed ramp on a video/audio layer: points like {u:0..1, speed} (1 = normal). Great for slow-mo into a cut: [{\"u\":0,\"speed\":0.3},{\"u\":0.6,\"speed\":0.3},{\"u\":0.62,\"speed\":1.6},{\"u\":1,\"speed\":1.6}]. Pass empty points to reset.", JSONObject()
+            .put("type", "object").put("required", JSONArray().put("layerId")).put("properties", JSONObject()
+                .put("layerId", JSONObject().put("type", "string"))
+                .put("points", JSONObject().put("type", "array").put("items", JSONObject().put("type", "object"))))) { b, a ->
+            val e = McpTools.editorOf(b)
+            val layerId = McpTools.layerIds(a, "layerId")?.firstOrNull() ?: throw ToolStop("layerId is required")
+            val raw = McpTools.objects(a, "points")
+            val layer = e.scene.layer(layerId) ?: throw ToolStop("no layer $layerId")
+            McpTools.need(layer.mediaTimed, "speed curves work on video and audio layers")
+            val points = if (raw.isEmpty()) null else raw.map { p ->
+                val u = McpTools.float(p, "u", 0f).coerceIn(0f, 1f)
+                val speed = McpTools.float(p, "speed", 1f).coerceIn(0.1f, 10f)
+                app.absentmotion.model.CurvePoint(u, speed, McpTools.optString(p, "ease"))
+            }.sortedBy { it.u }
+            McpTools.need(points == null || points.size in 2..10, "need 2..10 curve points")
+            e.edit { s -> s.update(layerId) { it.withSpeedCurve(points) } }
+            JSONObject().put("layerId", layerId.toString()).put("points", points?.size ?: 0).toString()
+        },
+
+        tool("camera_add", "Add a 3D camera layer and optionally parent layers to it so camera moves move the scene. fov 10..150.", JSONObject()
+            .put("type", "object").put("properties", JSONObject()
+                .put("fov", JSONObject().put("type", "number"))
+                .put("parentIds", JSONObject().put("type", "array").put("items", JSONObject().put("type", "string")))
+                .put("startMs", JSONObject().put("type", "integer"))
+                .put("endMs", JSONObject().put("type", "integer")))) { b, a ->
+            val e = McpTools.editorOf(b)
+            var outId = 0L
+            e.edit { s ->
+                val start = McpTools.int(a, "startMs", 0).coerceAtLeast(0)
+                val end = McpTools.optInt(a, "endMs")?.coerceAtLeast(start + 1) ?: maxOf(s.totalTime, start + 1)
+                val cam = Layer(XmlNode("camera", linkedMapOf(
+                    "id" to "${Layer.newId()}", "label" to "Camera",
+                    "startTime" to "$start", "endTime" to "$end",
+                )))
+                val fov = McpTools.optInt(a, "fov")
+                val withFov = if (fov != null) cam.withValue(app.absentmotion.model.CameraFov, formatFloats(floatArrayOf(fov.toFloat().coerceIn(10f, 150f)))) else cam
+                outId = withFov.id
+                var next = s.add(withFov)
+                McpTools.layerIds(a, "parentIds")?.forEach { childId -> next = next.update(childId) { l -> l.copy(node = l.node.with("parent", "${withFov.id}")) } }
+                next
+            }
+            JSONObject().put("layerId", outId.toString()).toString()
         },
 
         tool("playhead_set", "Move the editor playhead to a time in ms.", schema("atMs", type = "integer", required = listOf("atMs"))) { b, a ->

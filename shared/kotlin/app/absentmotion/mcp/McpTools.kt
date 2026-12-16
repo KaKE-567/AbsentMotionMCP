@@ -46,7 +46,7 @@ class McpTools(private val bridge: McpBridge) {
     }
 
     private val all: List<Triple<String, String, suspend (McpBridge, JSONObject) -> String>> =
-        ProjectTools.all + EditTools.all + AmvTools.all
+        ProjectTools.all + EditTools.all + ExportTools.all
 
     companion object {
         fun need(condition: Boolean, message: String) {
