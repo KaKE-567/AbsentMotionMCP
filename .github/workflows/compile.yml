@@ -26,7 +26,7 @@ jobs:
         working-directory: /
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends git python3 python3-numpy python3-pil python3-fonttools
+          apt-get install -y --no-install-recommends git ca-certificates python3 python3-numpy python3-pil python3-fonttools
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Static checks
         run: |
@@ -63,6 +63,7 @@ jobs:
           mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0"
+          /var/lib/dpkg/info/ca-certificates-java.postinst configure || true
       - name: Prepare gradle
         run: echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
       - name: Compile Kotlin (foss and compat)
@@ -91,6 +92,7 @@ jobs:
           mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0"
+          /var/lib/dpkg/info/ca-certificates-java.postinst configure || true
       - name: Compile desktop Kotlin
         working-directory: pc
         run: ./gradlew compileKotlin --no-daemon --stacktrace
