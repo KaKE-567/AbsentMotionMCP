@@ -45,10 +45,10 @@ jobs:
           rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
           echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
       - name: Build Skia
-        run: tools/build_skia.sh
+        run: tools/build_skia.sh compat
       - name: Build the test-copy debug APK
-        run: ./gradlew -PamTest=true :app:assembleFossDebug --no-daemon --stacktrace
+        run: ./gradlew -PamTest=true :app:assembleCompatDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: absentmotion-test-debug-apk
-          path: android/build/outputs/apk/foss/debug/*.apk
+          name: absentmotion-test-compat-debug-apk
+          path: android/build/outputs/apk/compat/debug/*.apk
