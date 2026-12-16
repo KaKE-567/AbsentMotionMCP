@@ -288,7 +288,7 @@ internal object ProjectTools {
                     else -> s.imageLayer(kept, frameAt, McpTools.int(a, "durationMs", 2000) / 1000).also { it?.let { l -> outId = l.id } }
                 }
                 if (base == null) return@edit s
-                var layer = base
+                var layer: Layer = base
                 McpTools.optString(a, "label")?.let { layer = layer.withLabel(it.take(80)) }
                 val mediaLen = if (kept.duration > 0) (kept.duration / 1000).toInt() else (sourceTo ?: 1)
                 if (sourceFrom > 0 || sourceTo != null) {

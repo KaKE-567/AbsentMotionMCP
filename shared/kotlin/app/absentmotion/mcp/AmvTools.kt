@@ -286,10 +286,10 @@ internal object AmvTools {
         val before = editor.scene.layers.mapTo(HashSet()) { it.id }
         val transitionMs = McpTools.int(a, "transitionMs", 420).coerceIn(100, 2000)
         val intensity = McpTools.float(a, "effectIntensity", 1f).coerceIn(0.1f, 3f)
-        val mediaList = for (uri in uris) {
+        val mediaList = uris.map { uri ->
             val parsed = Uri.parse(uri)
-            val declared = app.absentmotion.media.videoDeclaration(b.context, parsed)
-                ?: app.absentmotion.media.imageDeclaration(b.context, parsed)
+            val declared = withContext(Dispatchers.IO) { app.absentmotion.media.videoDeclaration(b.context, parsed) }
+                ?: withContext(Dispatchers.IO) { app.absentmotion.media.imageDeclaration(b.context, parsed) }
                 ?: throw ToolStop("unsupported clip uri $uri")
             withContext(Dispatchers.IO) { editor.keepCopy(b.context, declared, always = true) }
         }
@@ -353,7 +353,7 @@ internal object AmvTools {
                 for (id in clips) {
                     s = s.update(id) { l0 ->
                         var l = l0
-                        for ((fxId, _) in style.effects) {
+                        for ((fxId, fxParams) in style.effects) {
                             val def = catalog.definitions.firstOrNull { it.id == fxId } ?: continue
                             val params = scaledParams(fxParams, intensity)
                             l = l.addEffect(EditTools.applyParams(def, def.instance(), params))
@@ -427,7 +427,6 @@ internal object AmvTools {
             .put("durationMs", sceneNow.totalTime)
             .put("title", title ?: JSONObject.NULL)
             .put("clips", mediaList.size)
-            .toString()
     }
 
     private fun scaledParams(params: JSONObject, intensity: Float): JSONObject {
@@ -483,6 +482,6 @@ internal object AmvTools {
         val result = withContext(Dispatchers.Default) {
             exporter.export(kind, scene, s, frame, name, note = {}, progress = {})
         }
-        JSONObject().put("kind", kind.name.lowercase()).put("uris", JSONArray(result.uris.map { it.toString() })).put("where", result.where).put("mime", result.mime).toString()
+        return JSONObject().put("kind", kind.name.lowercase()).put("uris", JSONArray(result.uris.map { it.toString() })).put("where", result.where).put("mime", result.mime).toString()
     }
 }

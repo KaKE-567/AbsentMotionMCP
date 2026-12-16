@@ -1,6 +1,7 @@
 package app.absentmotion.mcp
 
 import app.absentmotion.audio.BeatBand
+import app.absentmotion.audio.soundUri
 import app.absentmotion.audio.BeatMode
 import app.absentmotion.editor.analyzeLayerBeats
 import app.absentmotion.editor.applyBeatMarkers
@@ -19,6 +20,7 @@ import app.absentmotion.model.effects
 import app.absentmotion.model.formatFloats
 import app.absentmotion.model.mediaLengthMs
 import app.absentmotion.model.mediaTimed
+import app.absentmotion.model.trimmedTo
 import app.absentmotion.model.withAnimation
 import app.absentmotion.model.withEffect
 import app.absentmotion.model.withKeyframes
