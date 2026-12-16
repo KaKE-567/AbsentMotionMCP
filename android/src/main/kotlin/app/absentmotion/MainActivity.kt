@@ -154,6 +154,21 @@ class MainActivity : ComponentActivity() {
     private val addedEffects by lazy { AddedEffectImport(applicationContext) { engine } }
     private var addedEffectsOnHome by mutableStateOf(false)
     internal var editor by mutableStateOf<EditorState?>(null)
+    private val mcpHost = object : app.absentmotion.mcp.McpHost {
+        override val editor: EditorState? get() = this@MainActivity.editor
+        override fun open(id: String) {
+            runOnUiThread {
+                if (editor != null) {
+                    closeEditor()
+                    lifecycleScope.launch {
+                        var waited = 0
+                        while (editor != null && waited++ < 200) kotlinx.coroutines.delay(50)
+                        this@MainActivity.open(id)
+                    }
+                } else this@MainActivity.open(id)
+            }
+        }
+    }
     private var crashSaver: RecoveryHandler? = null
         private set
     private var closingEditor = false
@@ -282,6 +297,7 @@ class MainActivity : ComponentActivity() {
         }
         elementNav = openElement
         ownSharedHooks()
+        app.absentmotion.mcp.McpRuntime.attach(applicationContext, store, settings, mcpHost)
         app.absentmotion.media.MediaLibrarySource.linkedMedia = app.absentmotion.platform.LinkedMediaTrees::listVisual
         lifecycleScope.launch {
             androidx.compose.runtime.snapshotFlow { editor }.collectLatest { state ->
@@ -1055,6 +1071,7 @@ class MainActivity : ComponentActivity() {
         crashSaver?.current = { null }
         if (Updater.calm == ::updateCalm) Updater.calm = { false }
         app.absentmotion.export.ExportEngine.release(engine)
+        app.absentmotion.mcp.McpRuntime.detach(mcpHost)
     }
 
     private fun watchMemory() {

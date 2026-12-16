@@ -3532,4 +3532,18 @@
     <string name="sprite_record">ضبط</string>
     <string name="sprite_run">دویدن</string>
     <string name="sprite_sprint">دوی سرعت</string>
+    <string name="mcp_server">سرور MCP</string>
+    <string name="mcp_server_note">به دستیارها و عامل‌های هوش مصنوعی اجازه می‌دهد پروژه‌ها را در این برنامه از طریق شبکه محلی یا تونل راه دور ویرایش کنند. به‌طور پیش‌فرض خاموش است.</string>
+    <string name="mcp_status">وضعیت سرور</string>
+    <string name="mcp_status_running">در حال اجرا روی پورت %1$d</string>
+    <string name="mcp_status_stopped">متوقف</string>
+    <string name="mcp_status_error">شروع نشد: %1$s</string>
+    <string name="mcp_connection">جزئیات اتصال</string>
+    <string name="mcp_connection_short">نشانی، توکن و پیکربندی</string>
+    <string name="mcp_connection_help">در کلاینت هوش مصنوعی خود یک سرور MCP از نوع HTTP با این نشانی و سربرگ Authorization اضافه کنید. هر دو دستگاه باید روی یک شبکه باشند، یا برای استفاده راه دور پورت را از طریق تونل یا VPN باز کنید.</string>
+    <string name="mcp_port">پورت</string>
+    <string name="mcp_address">نشانی سرور</string>
+    <string name="mcp_token">توکن دسترسی</string>
+    <string name="mcp_config">پیکربندی کلاینت</string>
+    <string name="mcp_copy_config">کپی پیکربندی</string>
 </resources>

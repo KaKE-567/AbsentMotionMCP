@@ -3622,4 +3622,18 @@
     <string name="sprite_record">Запис</string>
     <string name="sprite_run">Біг</string>
     <string name="sprite_sprint">Спринт</string>
+    <string name="mcp_server">Сервер MCP</string>
+    <string name="mcp_server_note">Дозволяє ШІ-помічникам і агентам редагувати проєкти в цьому застосунку через локальну мережу або віддалений тунель. Вимкнено за замовчуванням.</string>
+    <string name="mcp_status">Стан сервера</string>
+    <string name="mcp_status_running">Працює на порті %1$d</string>
+    <string name="mcp_status_stopped">Зупинено</string>
+    <string name="mcp_status_error">Не вдалося запустити: %1$s</string>
+    <string name="mcp_connection">Параметри підключення</string>
+    <string name="mcp_connection_short">Адреса, токен і конфігурація</string>
+    <string name="mcp_connection_help">У вашому ШІ-клієнті додайте сервер MCP типу HTTP з цією URL-адресою та заголовком Authorization. Обидва пристрої мають бути в одній мережі, або відкрийте порт через тунель чи VPN для віддаленого доступу.</string>
+    <string name="mcp_port">Порт</string>
+    <string name="mcp_address">URL-адреса сервера</string>
+    <string name="mcp_token">Токен доступу</string>
+    <string name="mcp_config">Конфігурація клієнта</string>
+    <string name="mcp_copy_config">Копіювати конфігурацію</string>
 </resources>

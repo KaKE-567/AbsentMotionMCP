@@ -3487,4 +3487,18 @@
     <string name="sprite_record">기록</string>
     <string name="sprite_run">달리기</string>
     <string name="sprite_sprint">스프린트</string>
+    <string name="mcp_server">MCP 서버</string>
+    <string name="mcp_server_note">AI 어시스턴트와 에이전트가 로컬 네트워크나 원격 터널을 통해 이 앱의 프로젝트를 편집할 수 있게 합니다. 기본값은 꺼짐입니다.</string>
+    <string name="mcp_status">서버 상태</string>
+    <string name="mcp_status_running">포트 %1$d에서 실행 중</string>
+    <string name="mcp_status_stopped">중지됨</string>
+    <string name="mcp_status_error">시작하지 못함: %1$s</string>
+    <string name="mcp_connection">연결 정보</string>
+    <string name="mcp_connection_short">주소, 토큰 및 설정</string>
+    <string name="mcp_connection_help">AI 클라이언트에서 이 URL과 Authorization 헤더로 HTTP 유형의 MCP 서버를 추가하세요. 두 기기가 같은 네트워크에 있어야 하며, 원격 사용 시 터널이나 VPN으로 포트를 노출하세요.</string>
+    <string name="mcp_port">포트</string>
+    <string name="mcp_address">서버 URL</string>
+    <string name="mcp_token">액세스 토큰</string>
+    <string name="mcp_config">클라이언트 설정</string>
+    <string name="mcp_copy_config">설정 복사</string>
 </resources>

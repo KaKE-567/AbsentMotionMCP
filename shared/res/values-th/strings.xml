@@ -3487,4 +3487,18 @@
     <string name="sprite_record">บันทึก</string>
     <string name="sprite_run">วิ่ง</string>
     <string name="sprite_sprint">สปรินต์</string>
+    <string name="mcp_server">เซิร์ฟเวอร์ MCP</string>
+    <string name="mcp_server_note">ให้ผู้ช่วยและเอเจนต์ AI แก้ไขโปรเจกต์ในแอปนี้ผ่านเครือข่ายท้องถิ่นหรืออุโมงค์ระยะไกล ปิดอยู่เป็นค่าเริ่มต้น</string>
+    <string name="mcp_status">สถานะเซิร์ฟเวอร์</string>
+    <string name="mcp_status_running">กำลังทำงานที่พอร์ต %1$d</string>
+    <string name="mcp_status_stopped">หยุดแล้ว</string>
+    <string name="mcp_status_error">เริ่มไม่ได้: %1$s</string>
+    <string name="mcp_connection">รายละเอียดการเชื่อมต่อ</string>
+    <string name="mcp_connection_short">ที่อยู่ โทเค็น และการกำหนดค่า</string>
+    <string name="mcp_connection_help">ในไคลเอนต์ AI ของคุณ ให้เพิ่มเซิร์ฟเวอร์ MCP ประเภท HTTP ด้วย URL และส่วนหัว Authorization นี้ อุปกรณ์ทั้งสองต้องอยู่ในเครือข่ายเดียวกัน หรือเปิดพอร์ตผ่านอุโมงค์หรือ VPN สำหรับการใช้งานระยะไกล</string>
+    <string name="mcp_port">พอร์ต</string>
+    <string name="mcp_address">URL เซิร์ฟเวอร์</string>
+    <string name="mcp_token">โทเค็นการเข้าถึง</string>
+    <string name="mcp_config">การกำหนดค่าไคลเอนต์</string>
+    <string name="mcp_copy_config">คัดลอกการกำหนดค่า</string>
 </resources>

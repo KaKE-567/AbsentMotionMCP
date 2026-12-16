@@ -3577,4 +3577,18 @@
     <string name="sprite_record">Enregistrer</string>
     <string name="sprite_run">Course</string>
     <string name="sprite_sprint">Sprint</string>
+    <string name="mcp_server">Serveur MCP</string>
+    <string name="mcp_server_note">Permet aux assistants et agents IA de modifier les projets de cette application via le réseau local ou un tunnel distant. Désactivé par défaut.</string>
+    <string name="mcp_status">État du serveur</string>
+    <string name="mcp_status_running">En cours sur le port %1$d</string>
+    <string name="mcp_status_stopped">Arrêté</string>
+    <string name="mcp_status_error">Impossible de démarrer : %1$s</string>
+    <string name="mcp_connection">Détails de connexion</string>
+    <string name="mcp_connection_short">Adresse, jeton et configuration</string>
+    <string name="mcp_connection_help">Dans votre client IA, ajoutez un serveur MCP de type HTTP avec cette URL et l en-tête Authorization. Les deux appareils doivent être sur le même réseau, ou exposez le port via un tunnel ou un VPN pour un usage distant.</string>
+    <string name="mcp_port">Port</string>
+    <string name="mcp_address">URL du serveur</string>
+    <string name="mcp_token">Jeton d accès</string>
+    <string name="mcp_config">Configuration client</string>
+    <string name="mcp_copy_config">Copier la configuration</string>
 </resources>

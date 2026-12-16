@@ -3487,4 +3487,18 @@
     <string name="sprite_record">Rakam</string>
     <string name="sprite_run">Lari</string>
     <string name="sprite_sprint">Pecut</string>
+    <string name="mcp_server">Pelayan MCP</string>
+    <string name="mcp_server_note">Membenarkan pembantu dan ejen AI menyunting projek dalam aplikasi ini melalui rangkaian setempat atau terowong jauh. Dimatikan secara lalai.</string>
+    <string name="mcp_status">Status pelayan</string>
+    <string name="mcp_status_running">Berjalan pada port %1$d</string>
+    <string name="mcp_status_stopped">Berhenti</string>
+    <string name="mcp_status_error">Tidak dapat dimulakan: %1$s</string>
+    <string name="mcp_connection">Butiran sambungan</string>
+    <string name="mcp_connection_short">Alamat, token dan konfigurasi</string>
+    <string name="mcp_connection_help">Dalam klien AI anda, tambah pelayan MCP jenis HTTP dengan URL dan pengepala Authorization ini. Kedua-dua peranti mesti berada pada rangkaian yang sama, atau dedahkan port melalui terowong atau VPN untuk kegunaan jauh.</string>
+    <string name="mcp_port">Port</string>
+    <string name="mcp_address">URL pelayan</string>
+    <string name="mcp_token">Token akses</string>
+    <string name="mcp_config">Konfigurasi klien</string>
+    <string name="mcp_copy_config">Salin konfigurasi</string>
 </resources>

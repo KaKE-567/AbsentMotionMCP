@@ -3577,4 +3577,18 @@
     <string name="sprite_record">Registra</string>
     <string name="sprite_run">Corri</string>
     <string name="sprite_sprint">Scatto</string>
+    <string name="mcp_server">Server MCP</string>
+    <string name="mcp_server_note">Consente ad assistenti e agenti IA di modificare i progetti in questa app tramite la rete locale o un tunnel remoto. Disattivato per impostazione predefinita.</string>
+    <string name="mcp_status">Stato del server</string>
+    <string name="mcp_status_running">In esecuzione sulla porta %1$d</string>
+    <string name="mcp_status_stopped">Fermato</string>
+    <string name="mcp_status_error">Impossibile avviare: %1$s</string>
+    <string name="mcp_connection">Dettagli della connessione</string>
+    <string name="mcp_connection_short">Indirizzo, token e configurazione</string>
+    <string name="mcp_connection_help">Nel tuo client IA aggiungi un server MCP di tipo HTTP con questo URL e header Authorization. Entrambi i dispositivi devono essere sulla stessa rete, oppure esponi la porta tramite un tunnel o una VPN per l uso remoto.</string>
+    <string name="mcp_port">Porta</string>
+    <string name="mcp_address">URL del server</string>
+    <string name="mcp_token">Token di accesso</string>
+    <string name="mcp_config">Configurazione client</string>
+    <string name="mcp_copy_config">Copia configurazione</string>
 </resources>

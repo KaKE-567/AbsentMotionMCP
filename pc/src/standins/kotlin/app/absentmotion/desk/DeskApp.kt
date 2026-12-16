@@ -156,6 +156,12 @@ class DeskAppState {
     val engine by lazy { EngineThread(background = Am.PreviewBg.toArgb(), context = context) { false } }
     internal val addedEffects = AddedEffectImport(context) { engine }
     var editor by mutableStateOf<EditorState?>(null)
+    private val mcpHost = object : app.absentmotion.mcp.McpHost {
+        override val editor: EditorState? get() = this@DeskAppState.editor
+        override fun open(id: String) {
+            background.launch { if (editor != null) { closeEditor(); openNow(id) } else openNow(id) }
+        }
+    }
     var exportingFromList by mutableStateOf<Scene?>(null)
     var imported by mutableStateOf<List<ImportReport>>(emptyList())
     var editingTemplate by mutableStateOf<String?>(null)
@@ -191,6 +197,7 @@ class DeskAppState {
 
     suspend fun startup() {
         try {
+            app.absentmotion.mcp.McpRuntime.attach(context, store, settings, mcpHost)
             RecoveryHandler.install(recovery) { editor?.let { it.projectId to it.project } }
             runCatching { CrashLogs.install(context) }
             CrashLogs.project = { editor?.project }
@@ -374,6 +381,7 @@ class DeskAppState {
     }
 
     suspend fun shutdown(timeoutMs: Long = 4000): Boolean {
+        app.absentmotion.mcp.McpRuntime.detach(mcpHost)
         val closing = background.launch { closeEditor() }
         val finished = withTimeoutOrNull(timeoutMs) { closing.join(); true } ?: false
         return finished && !saveFailed

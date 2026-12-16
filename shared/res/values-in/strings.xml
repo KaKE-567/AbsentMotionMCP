@@ -3487,4 +3487,18 @@
     <string name="sprite_record">Rekam</string>
     <string name="sprite_run">Lari</string>
     <string name="sprite_sprint">Sprint</string>
+    <string name="mcp_server">Server MCP</string>
+    <string name="mcp_server_note">Memungkinkan asisten dan agen AI mengedit proyek di aplikasi ini melalui jaringan lokal atau terowongan jarak jauh. Nonaktif secara default.</string>
+    <string name="mcp_status">Status server</string>
+    <string name="mcp_status_running">Berjalan di port %1$d</string>
+    <string name="mcp_status_stopped">Berhenti</string>
+    <string name="mcp_status_error">Tidak dapat dimulai: %1$s</string>
+    <string name="mcp_connection">Detail koneksi</string>
+    <string name="mcp_connection_short">Alamat, token dan konfigurasi</string>
+    <string name="mcp_connection_help">Di klien AI Anda, tambahkan server MCP bertipe HTTP dengan URL dan header Authorization ini. Kedua perangkat harus berada di jaringan yang sama, atau buka port melalui terowongan atau VPN untuk penggunaan jarak jauh.</string>
+    <string name="mcp_port">Port</string>
+    <string name="mcp_address">URL server</string>
+    <string name="mcp_token">Token akses</string>
+    <string name="mcp_config">Konfigurasi klien</string>
+    <string name="mcp_copy_config">Salin konfigurasi</string>
 </resources>

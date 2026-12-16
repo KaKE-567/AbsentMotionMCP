@@ -188,6 +188,21 @@ class AppSettings(private val context: Context) {
         get() = app.absentmotion.tools.custom.ToolVerification.unsignedAllowed
         set(value) { app.absentmotion.tools.custom.ToolVerification.unsignedAllowed = value; prefs.edit().putBoolean("allowUnsignedTools", value).apply() }
 
+    private var mcpEnabledState by mutableStateOf(prefs.getBoolean("mcpEnabled", false))
+    private var mcpPortState by mutableIntStateOf(prefs.getInt("mcpPort", 8615).coerceIn(1024, 65535))
+
+    var mcpEnabled: Boolean
+        get() = mcpEnabledState
+        set(value) { mcpEnabledState = value; prefs.edit().putBoolean("mcpEnabled", value).apply() }
+
+    var mcpPort: Int
+        get() = mcpPortState
+        set(value) { mcpPortState = value.coerceIn(1024, 65535); prefs.edit().putInt("mcpPort", mcpPortState).apply() }
+
+    var mcpToken: String
+        get() = prefs.getString("mcpToken", null) ?: app.absentmotion.mcp.McpServer.newToken().also { prefs.edit().putString("mcpToken", it).apply() }
+        set(value) { prefs.edit().putString("mcpToken", value.take(128)).apply() }
+
     var openGl: Boolean
         get() = openGlState
         set(value) { openGlState = value; prefs.edit().putBoolean("graphicsOpenGl", value).apply() }

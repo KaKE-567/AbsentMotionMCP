@@ -3532,4 +3532,18 @@
     <string name="sprite_record">Kayıt</string>
     <string name="sprite_run">Koş</string>
     <string name="sprite_sprint">Sprint</string>
+    <string name="mcp_server">MCP sunucusu</string>
+    <string name="mcp_server_note">Yapay zeka asistanlarının ve ajanlarının bu uygulamadaki projeleri yerel ağ veya uzak tünel üzerinden düzenlemesine izin verir. Varsayılan olarak kapalıdır.</string>
+    <string name="mcp_status">Sunucu durumu</string>
+    <string name="mcp_status_running">%1$d bağlantı noktasında çalışıyor</string>
+    <string name="mcp_status_stopped">Durduruldu</string>
+    <string name="mcp_status_error">Başlatılamadı: %1$s</string>
+    <string name="mcp_connection">Bağlantı ayrıntıları</string>
+    <string name="mcp_connection_short">Adres, belirteç ve yapılandırma</string>
+    <string name="mcp_connection_help">Yapay zeka istemcinizde bu URL ve Authorization başlığıyla HTTP türünde bir MCP sunucusu ekleyin. İki cihaz da aynı ağda olmalıdır veya uzaktan kullanım için bağlantı noktasını bir tünel ya da VPN ile açın.</string>
+    <string name="mcp_port">Bağlantı noktası</string>
+    <string name="mcp_address">Sunucu URL adresi</string>
+    <string name="mcp_token">Erişim belirteci</string>
+    <string name="mcp_config">İstemci yapılandırması</string>
+    <string name="mcp_copy_config">Yapılandırmayı kopyala</string>
 </resources>

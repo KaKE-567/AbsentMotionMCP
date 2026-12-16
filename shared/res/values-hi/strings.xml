@@ -3532,4 +3532,18 @@
     <string name="sprite_record">रिकॉर्ड</string>
     <string name="sprite_run">दौड़ें</string>
     <string name="sprite_sprint">स्प्रिंट</string>
+    <string name="mcp_server">MCP सर्वर</string>
+    <string name="mcp_server_note">AI सहायकों और एजेंटों को स्थानीय नेटवर्क या रिमोट टनल से इस ऐप में प्रोजेक्ट संपादित करने देता है। डिफ़ॉल्ट रूप से बंद।</string>
+    <string name="mcp_status">सर्वर स्थिति</string>
+    <string name="mcp_status_running">पोर्ट %1$d पर चल रहा है</string>
+    <string name="mcp_status_stopped">रुका हुआ</string>
+    <string name="mcp_status_error">शुरू नहीं हो सका: %1$s</string>
+    <string name="mcp_connection">कनेक्शन विवरण</string>
+    <string name="mcp_connection_short">पता, टोकन और कॉन्फ़िग</string>
+    <string name="mcp_connection_help">अपने AI क्लाइंट में इस URL और Authorization हेडर के साथ HTTP प्रकार का MCP सर्वर जोड़ें। दोनों डिवाइस एक ही नेटवर्क पर होने चाहिए, या रिमोट उपयोग के लिए पोर्ट को टनल या VPN से खोलें।</string>
+    <string name="mcp_port">पोर्ट</string>
+    <string name="mcp_address">सर्वर URL</string>
+    <string name="mcp_token">एक्सेस टोकन</string>
+    <string name="mcp_config">क्लाइंट कॉन्फ़िगरेशन</string>
+    <string name="mcp_copy_config">कॉन्फ़िग कॉपी करें</string>
 </resources>

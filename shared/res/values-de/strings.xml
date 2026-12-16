@@ -3532,4 +3532,18 @@
     <string name="sprite_record">Aufnehmen</string>
     <string name="sprite_run">Rennen</string>
     <string name="sprite_sprint">Sprinten</string>
+    <string name="mcp_server">MCP-Server</string>
+    <string name="mcp_server_note">Ermöglicht KI-Assistenten und Agenten, Projekte in dieser App über das lokale Netzwerk oder einen Tunnel zu bearbeiten. Standardmäßig aus.</string>
+    <string name="mcp_status">Serverstatus</string>
+    <string name="mcp_status_running">Läuft auf Port %1$d</string>
+    <string name="mcp_status_stopped">Gestoppt</string>
+    <string name="mcp_status_error">Start fehlgeschlagen: %1$s</string>
+    <string name="mcp_connection">Verbindungsdetails</string>
+    <string name="mcp_connection_short">Adresse, Token und Konfiguration</string>
+    <string name="mcp_connection_help">Füge in deinem KI-Client einen MCP-Server vom Typ HTTP mit dieser URL und dem Authorization-Header hinzu. Beide Geräte müssen im selben Netzwerk sein, oder gib den Port für die Fernnutzung über einen Tunnel oder ein VPN frei.</string>
+    <string name="mcp_port">Port</string>
+    <string name="mcp_address">Server-URL</string>
+    <string name="mcp_token">Zugriffstoken</string>
+    <string name="mcp_config">Client-Konfiguration</string>
+    <string name="mcp_copy_config">Konfiguration kopieren</string>
 </resources>

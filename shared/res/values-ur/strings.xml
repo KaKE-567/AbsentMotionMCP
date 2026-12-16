@@ -3532,4 +3532,18 @@
     <string name="sprite_record">ریکارڈ</string>
     <string name="sprite_run">دوڑ</string>
     <string name="sprite_sprint">تیز دوڑ</string>
+    <string name="mcp_server">‏MCP سرور</string>
+    <string name="mcp_server_note">‏AI معاونین اور ایجنٹس کو مقامی نیٹ ورک یا ریموٹ ٹنل کے ذریعے اس ایپ میں پروجیکٹس میں ترمیم کرنے دیتا ہے۔ بطور ڈیفالٹ بند ہے۔</string>
+    <string name="mcp_status">سرور کی حالت</string>
+    <string name="mcp_status_running">پورٹ %1$d پر چل رہا ہے</string>
+    <string name="mcp_status_stopped">رک گیا</string>
+    <string name="mcp_status_error">شروع نہیں ہو سکا: %1$s</string>
+    <string name="mcp_connection">کنکشن کی تفصیلات</string>
+    <string name="mcp_connection_short">پتہ، ٹوکن اور کنفیگ</string>
+    <string name="mcp_connection_help">اپنے AI کلائنٹ میں اس URL اور Authorization ہیڈر کے ساتھ HTTP قسم کا MCP سرور شامل کریں۔ دونوں ڈیوائسز ایک ہی نیٹ ورک پر ہوں یا ریموٹ استعمال کے لیے پورٹ کو ٹنل یا VPN سے کھولیں۔</string>
+    <string name="mcp_port">پورٹ</string>
+    <string name="mcp_address">سرور URL</string>
+    <string name="mcp_token">رسائی ٹوکن</string>
+    <string name="mcp_config">کلائنٹ کنفیگریشن</string>
+    <string name="mcp_copy_config">کنفیگ کاپی کریں</string>
 </resources>

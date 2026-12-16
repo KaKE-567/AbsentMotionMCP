@@ -163,6 +163,8 @@ internal fun DeskSettings(settings: AppSettings, initial: SettingsPage, onClose:
                                         UpdateSettings(settings)
                                         Divider(10.dp)
                                         UnsignedToolsRow(settings)
+                                        Divider(10.dp)
+                                        McpSettingsRows(settings)
                                     }
                                 }
                             }

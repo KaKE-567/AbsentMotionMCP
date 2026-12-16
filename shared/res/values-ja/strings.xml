@@ -3487,4 +3487,18 @@
     <string name="sprite_record">記録</string>
     <string name="sprite_run">走る</string>
     <string name="sprite_sprint">ダッシュ</string>
+    <string name="mcp_server">MCPサーバー</string>
+    <string name="mcp_server_note">AIアシスタントやエージェントがローカルネットワークやリモートトンネル経由でこのアプリのプロジェクトを編集できるようにします。既定ではオフです。</string>
+    <string name="mcp_status">サーバーの状態</string>
+    <string name="mcp_status_running">ポート %1$d で実行中</string>
+    <string name="mcp_status_stopped">停止中</string>
+    <string name="mcp_status_error">開始できませんでした: %1$s</string>
+    <string name="mcp_connection">接続情報</string>
+    <string name="mcp_connection_short">アドレス、トークン、設定</string>
+    <string name="mcp_connection_help">AIクライアントで、このURLとAuthorizationヘッダーを使ってHTTPタイプのMCPサーバーを追加します。両方のデバイスが同じネットワークにある必要があります。リモートで使う場合はトンネルやVPNでポートを公開してください。</string>
+    <string name="mcp_port">ポート</string>
+    <string name="mcp_address">サーバーURL</string>
+    <string name="mcp_token">アクセストークン</string>
+    <string name="mcp_config">クライアント設定</string>
+    <string name="mcp_copy_config">設定をコピー</string>
 </resources>

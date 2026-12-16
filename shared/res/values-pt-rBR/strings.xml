@@ -3577,4 +3577,18 @@
     <string name="sprite_record">Gravar</string>
     <string name="sprite_run">Correr</string>
     <string name="sprite_sprint">Sprint</string>
+    <string name="mcp_server">Servidor MCP</string>
+    <string name="mcp_server_note">Permite que assistentes e agentes de IA editem projetos neste app pela rede local ou um túnel remoto. Desativado por padrão.</string>
+    <string name="mcp_status">Status do servidor</string>
+    <string name="mcp_status_running">Rodando na porta %1$d</string>
+    <string name="mcp_status_stopped">Parado</string>
+    <string name="mcp_status_error">Não foi possível iniciar: %1$s</string>
+    <string name="mcp_connection">Detalhes da conexão</string>
+    <string name="mcp_connection_short">Endereço, token e configuração</string>
+    <string name="mcp_connection_help">No seu cliente de IA, adicione um servidor MCP do tipo HTTP com esta URL e o cabeçalho Authorization. Os dois dispositivos precisam estar na mesma rede, ou exponha a porta por um túnel ou VPN para uso remoto.</string>
+    <string name="mcp_port">Porta</string>
+    <string name="mcp_address">URL do servidor</string>
+    <string name="mcp_token">Token de acesso</string>
+    <string name="mcp_config">Configuração do cliente</string>
+    <string name="mcp_copy_config">Copiar configuração</string>
 </resources>

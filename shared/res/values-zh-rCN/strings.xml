@@ -3487,4 +3487,18 @@
     <string name="sprite_record">录制</string>
     <string name="sprite_run">跑步</string>
     <string name="sprite_sprint">冲刺</string>
+    <string name="mcp_server">MCP 服务器</string>
+    <string name="mcp_server_note">允许 AI 助手和智能体通过本地网络或远程隧道编辑此应用中的项目。默认关闭。</string>
+    <string name="mcp_status">服务器状态</string>
+    <string name="mcp_status_running">正在端口 %1$d 上运行</string>
+    <string name="mcp_status_stopped">已停止</string>
+    <string name="mcp_status_error">无法启动：%1$s</string>
+    <string name="mcp_connection">连接详情</string>
+    <string name="mcp_connection_short">地址、令牌和配置</string>
+    <string name="mcp_connection_help">在你的 AI 客户端中，添加一个 HTTP 类型的 MCP 服务器，使用此 URL 和 Authorization 请求头。两台设备必须在同一网络中，或通过隧道或 VPN 暴露端口以远程使用。</string>
+    <string name="mcp_port">端口</string>
+    <string name="mcp_address">服务器 URL</string>
+    <string name="mcp_token">访问令牌</string>
+    <string name="mcp_config">客户端配置</string>
+    <string name="mcp_copy_config">复制配置</string>
 </resources>

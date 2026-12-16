@@ -3532,4 +3532,18 @@
     <string name="sprite_record">I-record</string>
     <string name="sprite_run">Takbo</string>
     <string name="sprite_sprint">Sprint</string>
+    <string name="mcp_server">MCP server</string>
+    <string name="mcp_server_note">Pinapayagan ang mga AI assistant at agent na i-edit ang mga proyekto sa app na ito sa local network o remote tunnel. Naka-off bilang default.</string>
+    <string name="mcp_status">Estado ng server</string>
+    <string name="mcp_status_running">Tumatakbo sa port %1$d</string>
+    <string name="mcp_status_stopped">Nakahinto</string>
+    <string name="mcp_status_error">Hindi masimulan: %1$s</string>
+    <string name="mcp_connection">Mga detalye ng koneksyon</string>
+    <string name="mcp_connection_short">Address, token at config</string>
+    <string name="mcp_connection_help">Sa iyong AI client, magdagdag ng MCP server na uri HTTP gamit ang URL at Authorization header na ito. Dapat nasa parehong network ang dalawang device, o ilantad ang port sa tunnel o VPN para sa remote na paggamit.</string>
+    <string name="mcp_port">Port</string>
+    <string name="mcp_address">URL ng server</string>
+    <string name="mcp_token">Access token</string>
+    <string name="mcp_config">Config ng client</string>
+    <string name="mcp_copy_config">Kopyahin ang config</string>
 </resources>

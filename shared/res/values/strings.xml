@@ -3568,4 +3568,18 @@
     <string name="sprite_run">Run</string>
     <string name="sprite_sprint">Sprint</string>
     <string name="sprite_needs_picture">Sprites work on picture layers.</string>
+    <string name="mcp_server">MCP server</string>
+    <string name="mcp_server_note">Lets AI assistants and agents edit projects in this app over the local network or a remote tunnel. Off by default.</string>
+    <string name="mcp_status">Server status</string>
+    <string name="mcp_status_running">Running on port %1$d</string>
+    <string name="mcp_status_stopped">Stopped</string>
+    <string name="mcp_status_error">Could not start: %1$s</string>
+    <string name="mcp_connection">Connection details</string>
+    <string name="mcp_connection_short">Address, token and config</string>
+    <string name="mcp_connection_help">In your AI client, add an MCP server of type HTTP with this URL and Authorization header. Both devices must be on the same network, or expose the port through a tunnel or VPN for remote use.</string>
+    <string name="mcp_port">Port</string>
+    <string name="mcp_address">Server URL</string>
+    <string name="mcp_token">Access token</string>
+    <string name="mcp_config">Client configuration</string>
+    <string name="mcp_copy_config">Copy configuration</string>
 </resources>

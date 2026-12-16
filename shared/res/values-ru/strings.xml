@@ -3622,4 +3622,18 @@
     <string name="sprite_record">Запись</string>
     <string name="sprite_run">Бег</string>
     <string name="sprite_sprint">Спринт</string>
+    <string name="mcp_server">Сервер MCP</string>
+    <string name="mcp_server_note">Позволяет ИИ-ассистентам и агентам редактировать проекты в этом приложении по локальной сети или через удалённый туннель. По умолчанию выключен.</string>
+    <string name="mcp_status">Состояние сервера</string>
+    <string name="mcp_status_running">Работает на порту %1$d</string>
+    <string name="mcp_status_stopped">Остановлен</string>
+    <string name="mcp_status_error">Не удалось запустить: %1$s</string>
+    <string name="mcp_connection">Параметры подключения</string>
+    <string name="mcp_connection_short">Адрес, токен и конфигурация</string>
+    <string name="mcp_connection_help">В вашем ИИ-клиенте добавьте сервер MCP типа HTTP с этим URL и заголовком Authorization. Оба устройства должны быть в одной сети, либо откройте порт через туннель или VPN для удалённого доступа.</string>
+    <string name="mcp_port">Порт</string>
+    <string name="mcp_address">URL сервера</string>
+    <string name="mcp_token">Токен доступа</string>
+    <string name="mcp_config">Конфигурация клиента</string>
+    <string name="mcp_copy_config">Копировать конфигурацию</string>
 </resources>

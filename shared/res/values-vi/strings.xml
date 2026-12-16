@@ -3487,4 +3487,18 @@
     <string name="sprite_record">Ghi</string>
     <string name="sprite_run">Chạy</string>
     <string name="sprite_sprint">Chạy nước rút</string>
+    <string name="mcp_server">Máy chủ MCP</string>
+    <string name="mcp_server_note">Cho phép trợ lý và tác nhân AI chỉnh sửa dự án trong ứng dụng này qua mạng cục bộ hoặc đường hầm từ xa. Mặc định tắt.</string>
+    <string name="mcp_status">Trạng thái máy chủ</string>
+    <string name="mcp_status_running">Đang chạy trên cổng %1$d</string>
+    <string name="mcp_status_stopped">Đã dừng</string>
+    <string name="mcp_status_error">Không thể khởi động: %1$s</string>
+    <string name="mcp_connection">Thông tin kết nối</string>
+    <string name="mcp_connection_short">Địa chỉ, mã thông báo và cấu hình</string>
+    <string name="mcp_connection_help">Trong ứng dụng AI của bạn, hãy thêm máy chủ MCP loại HTTP với URL và tiêu đề Authorization này. Hai thiết bị phải cùng mạng, hoặc mở cổng qua đường hầm hoặc VPN để dùng từ xa.</string>
+    <string name="mcp_port">Cổng</string>
+    <string name="mcp_address">URL máy chủ</string>
+    <string name="mcp_token">Mã thông báo truy cập</string>
+    <string name="mcp_config">Cấu hình ứng dụng</string>
+    <string name="mcp_copy_config">Sao chép cấu hình</string>
 </resources>

@@ -3532,4 +3532,18 @@
     <string name="sprite_record">Opnemen</string>
     <string name="sprite_run">Rennen</string>
     <string name="sprite_sprint">Sprinten</string>
+    <string name="mcp_server">MCP-server</string>
+    <string name="mcp_server_note">Laat AI-assistenten en agents projecten in deze app bewerken via het lokale netwerk of een externe tunnel. Standaard uit.</string>
+    <string name="mcp_status">Serverstatus</string>
+    <string name="mcp_status_running">Actief op poort %1$d</string>
+    <string name="mcp_status_stopped">Gestopt</string>
+    <string name="mcp_status_error">Kon niet starten: %1$s</string>
+    <string name="mcp_connection">Verbindingsgegevens</string>
+    <string name="mcp_connection_short">Adres, token en configuratie</string>
+    <string name="mcp_connection_help">Voeg in je AI-client een MCP-server van het type HTTP toe met deze URL en Authorization-header. Beide apparaten moeten op hetzelfde netwerk zitten, of stel de poort beschikbaar via een tunnel of VPN voor extern gebruik.</string>
+    <string name="mcp_port">Poort</string>
+    <string name="mcp_address">Server-URL</string>
+    <string name="mcp_token">Toegangstoken</string>
+    <string name="mcp_config">Clientconfiguratie</string>
+    <string name="mcp_copy_config">Configuratie kopiëren</string>
 </resources>

@@ -3712,4 +3712,18 @@
     <string name="sprite_record">تسجيل</string>
     <string name="sprite_run">الجري</string>
     <string name="sprite_sprint">عدو سريع</string>
+    <string name="mcp_server">خادم MCP</string>
+    <string name="mcp_server_note">يسمح لمساعدي الذكاء الاصطناعي والوكلاء بتعديل المشاريع في هذا التطبيق عبر الشبكة المحلية أو نفق بعيد. معطّل افتراضياً.</string>
+    <string name="mcp_status">حالة الخادم</string>
+    <string name="mcp_status_running">يعمل على المنفذ %1$d</string>
+    <string name="mcp_status_stopped">متوقف</string>
+    <string name="mcp_status_error">تعذر البدء: %1$s</string>
+    <string name="mcp_connection">تفاصيل الاتصال</string>
+    <string name="mcp_connection_short">العنوان والرمز والإعدادات</string>
+    <string name="mcp_connection_help">في عميل الذكاء الاصطناعي أضف خادم MCP من نوع HTTP بهذا العنوان وترويسة التصريح. يجب أن يكون الجهازان على الشبكة نفسها، أو اعرض المنفذ عبر نفق أو VPN للاستخدام البعيد.</string>
+    <string name="mcp_port">المنفذ</string>
+    <string name="mcp_address">عنوان الخادم</string>
+    <string name="mcp_token">رمز الوصول</string>
+    <string name="mcp_config">إعدادات العميل</string>
+    <string name="mcp_copy_config">نسخ الإعدادات</string>
 </resources>

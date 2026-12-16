@@ -3622,4 +3622,18 @@
     <string name="sprite_record">Nagraj</string>
     <string name="sprite_run">Bieg</string>
     <string name="sprite_sprint">Sprint</string>
+    <string name="mcp_server">Serwer MCP</string>
+    <string name="mcp_server_note">Pozwala asystentom i agentom AI edytować projekty w tej aplikacji przez sieć lokalną lub zdalny tunel. Domyślnie wyłączone.</string>
+    <string name="mcp_status">Stan serwera</string>
+    <string name="mcp_status_running">Działa na porcie %1$d</string>
+    <string name="mcp_status_stopped">Zatrzymany</string>
+    <string name="mcp_status_error">Nie udało się uruchomić: %1$s</string>
+    <string name="mcp_connection">Szczegóły połączenia</string>
+    <string name="mcp_connection_short">Adres, token i konfiguracja</string>
+    <string name="mcp_connection_help">W kliencie AI dodaj serwer MCP typu HTTP z tym adresem URL i nagłówkiem Authorization. Oba urządzenia muszą być w tej samej sieci lub udostępnij port przez tunel albo VPN do pracy zdalnej.</string>
+    <string name="mcp_port">Port</string>
+    <string name="mcp_address">Adres URL serwera</string>
+    <string name="mcp_token">Token dostępu</string>
+    <string name="mcp_config">Konfiguracja klienta</string>
+    <string name="mcp_copy_config">Kopiuj konfigurację</string>
 </resources>
