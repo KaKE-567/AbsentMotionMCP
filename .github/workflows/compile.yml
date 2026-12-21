@@ -67,8 +67,21 @@ jobs:
           /var/lib/dpkg/info/ca-certificates-java.postinst configure || true
       - name: Prepare gradle
         run: echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
-      - name: Compile Kotlin (foss and compat) and run MCP tests
-        run: ./gradlew :app:compileFossDebugKotlin :app:compileCompatDebugKotlin :app:testCompatDebugUnitTest --tests 'app.absentmotion.mcp.*' --no-daemon --stacktrace
+      - name: Compile Kotlin (foss and compat)
+        run: ./gradlew :app:compileFossDebugKotlin :app:compileCompatDebugKotlin --no-daemon --stacktrace
+      - name: Compile compat unit tests
+        run: ./gradlew :app:compileCompatDebugUnitTestKotlin --no-daemon --stacktrace
+      - name: Run MCP editing tests
+        id: mcp_tests
+        timeout-minutes: 10
+        run: ./gradlew :app:testCompatDebugUnitTest --tests 'app.absentmotion.mcp.*' --no-daemon --stacktrace
+      - name: Upload MCP test results
+        if: ${{ !cancelled() && steps.mcp_tests.outcome != 'skipped' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: mcp-test-results
+          path: android/build/test-results/testCompatDebugUnitTest/TEST-app.absentmotion.mcp.*.xml
+          if-no-files-found: error
 
   desktop-compile:
     runs-on: ubuntu-latest
