@@ -1,0 +1,12 @@
+{
+  "camera-drift": {
+    "ms": 1200,
+    "camera": true,
+    "location": [[0,[0,0]], [1,[0.045,-0.015],"settle"]]
+  },
+  "lens-push": {
+    "ms": 900,
+    "camera": true,
+    "fov": [[0,0],[1,-6,"settle"]]
+  }
+}

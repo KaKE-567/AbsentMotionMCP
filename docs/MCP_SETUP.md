@@ -39,7 +39,23 @@ The default check reads server capabilities and tool schemas without opening or 
 python3 examples/mcp_motion.py --demo
 ```
 
-## 3. Connect your client
+## 3. Install the complete editing package
+
+Codex and Gemini CLI share the user directory `~/.agents/skills`. Use the [Codex](https://developers.openai.com/codex/skills/) and [Gemini CLI](https://geminicli.com/docs/cli/using-agent-skills/) documentation to check discovery. Other clients may require you to open the package manually. The package supplies editing instructions, local Python helpers, nine presets and anonymous project studies. The MCP connection is still required for live changes.
+
+With Python and curl installed in Termux, download the [installer](../skills/install.py). Review it before running.
+
+```bash
+curl -fL https://raw.githubusercontent.com/KaKE-567/AbsentMotionMCP/mcp-server/skills/install.py -o "$HOME/install-absentmotion.py" &&
+python3 "$HOME/install-absentmotion.py" &&
+python3 "$HOME/.agents/skills/absentmotion-mcp/scripts/selftest.py"
+```
+
+Alternatively, run `python3 skills/install.py` from the repository or `python3 AbsentMotion-MCP-Skill-v3.zip` from the folder containing the offline archive. Choose one method. The installer backs up an existing package outside the discovery directory and preserves the editing lessons file. Custom changes to other files remain in the backup. The standalone guide remains available for older clients.
+
+Restart the client and look for `absentmotion-mcp`. In Gemini CLI check `/skills list`. Open the [local example](../skills/absentmotion-mcp/references/scripts.md) for a dry run. Each model still needs a client that can call the server and pass through images to inspect previews. Never put the server token into the package.
+
+## 4. Connect your client
 
 Launch your client from the shell with `AM_MCP_TOKEN` exported. If connecting over Wi-Fi or using a custom port, change the URL in the client settings as well. Merge the entry into any existing config. Keep the rest of your settings.
 
@@ -54,11 +70,20 @@ bearer_token_env_var = "AM_MCP_TOKEN"
 tool_timeout_sec = 180
 ```
 
-To load the editing guide in Codex, copy it from this branch.
+### Gemini CLI
 
-```bash
-mkdir -p "$HOME/.agents/skills/absentmotion-mcp"
-cp docs/MCP_SKILL.md "$HOME/.agents/skills/absentmotion-mcp/SKILL.md"
+Merge the entry into `~/.gemini/settings.json`. Keep the token reference literal and launch Gemini CLI from the shell where you exported it. See [HTTP server settings](https://geminicli.com/docs/tools/mcp-server/) and [environment variables](https://geminicli.com/docs/reference/configuration/).
+
+```json
+{
+  "mcpServers": {
+    "absentmotion": {
+      "httpUrl": "http://127.0.0.1:8615/mcp",
+      "headers": {"Authorization": "Bearer ${AM_MCP_TOKEN}"},
+      "timeout": 180000
+    }
+  }
+}
 ```
 
 ### Claude Code
@@ -78,13 +103,12 @@ Add this entry to your project's `.mcp.json`. Leave the environment reference li
 ```
 
 ```bash
-mkdir -p "$HOME/.claude/skills/absentmotion-mcp"
-cp docs/MCP_SKILL.md "$HOME/.claude/skills/absentmotion-mcp/SKILL.md"
+python3 "$HOME/install-absentmotion.py" --claude
 ```
 
 Restart the client to refresh the tool list. Approve the project server in Claude Code if prompted. Refresh the guide after updating the app. When finished, close the client and run `unset AM_MCP_TOKEN` in the shell.
 
-## 4. Try a specific edit
+## 5. Try a specific edit
 
 Open the demo and ask the client to refine its timing.
 

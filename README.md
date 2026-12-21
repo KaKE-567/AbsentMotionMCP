@@ -8,7 +8,7 @@
 >
 > This fork lets an MCP client drive AbsentMotion on Android or desktop. The upstream download buttons below lead to the original editor. For this fork, get the test APK from the [APK workflow](https://github.com/KaKE-567/AbsentMotionMCP/actions/workflows/apk.yml?query=branch%3Amcp-server).
 >
-> [Connect Codex or Claude Code](docs/MCP_SETUP.md) · [Editing guide](docs/MCP_SKILL.md) · [Termux connection check and motion demo](examples/mcp_motion.py)
+> [Connect Codex, Gemini CLI or Claude Code](docs/MCP_SETUP.md) · [Complete skill](skills/absentmotion-mcp/SKILL.md) · [Editing guide](docs/MCP_SKILL.md) · [Termux connection check and motion demo](examples/mcp_motion.py)
 
 <p align="center">
   <a href="https://github.com/Comett1225/AbsentMotion/releases/latest"><img alt="Latest version" src="https://img.shields.io/github/v/release/Comett1225/AbsentMotion?label=latest%20version&style=for-the-badge&color=f07850"></a>

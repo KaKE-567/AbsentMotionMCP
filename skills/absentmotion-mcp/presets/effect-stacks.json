@@ -1,0 +1,15 @@
+{
+  "clean-centre": {
+    "ms": 600,
+    "effects": [
+      {"query":"motionblur","property":"tune","points":[[0,0.85],[0.36,0,"out"],[0.73,0],[1,0.65,"in"]]},
+      {"query":"exposure","property":"stops","points":[[0,0.25],[0.21,0,"out"],[0.79,0],[1,0.16,"in"]]}
+    ]
+  },
+  "exposure-tail": {
+    "ms": 300,
+    "effects": [
+      {"query":"exposure","property":"stops","points":[[0,0.23],[0.27,0.04,"out"],[1,0,"settle"]]}
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+{"id":"201","kind":"shape","startMs":1000,"endMs":1599,"locked":false,"hidden":false,"parent":null,"x":540,"y":600,"z":0,"scaleX":1,"scaleY":1,"rotation":0,"effects":[{"index":0,"id":"absent.motionblur","params":{"tune":"0"}},{"index":1,"id":"absent.exposure","params":{"stops":"0"}}]}
