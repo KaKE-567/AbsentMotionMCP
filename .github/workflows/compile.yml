@@ -42,6 +42,10 @@ jobs:
           python3 tools/gen_licenses.py --check
 
   android-compile:
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [Foss, Compat]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     container: debian:trixie
@@ -67,16 +71,18 @@ jobs:
           /var/lib/dpkg/info/ca-certificates-java.postinst configure || true
       - name: Prepare gradle
         run: echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
-      - name: Compile Kotlin (foss and compat)
-        run: ./gradlew :app:compileFossDebugKotlin :app:compileCompatDebugKotlin --no-daemon --stacktrace
+      - name: Compile ${{ matrix.variant }} Kotlin
+        run: ./gradlew :app:compile${{ matrix.variant }}DebugKotlin --no-daemon --stacktrace
       - name: Compile compat unit tests
+        if: matrix.variant == 'Compat'
         run: ./gradlew :app:compileCompatDebugUnitTestKotlin --no-daemon --stacktrace
       - name: Run MCP editing tests
         id: mcp_tests
+        if: matrix.variant == 'Compat'
         timeout-minutes: 10
         run: ./gradlew :app:testCompatDebugUnitTest --tests 'app.absentmotion.mcp.*' --no-daemon --stacktrace
       - name: Upload MCP test results
-        if: ${{ !cancelled() && steps.mcp_tests.outcome != 'skipped' }}
+        if: ${{ !cancelled() && matrix.variant == 'Compat' && steps.mcp_tests.outcome != 'skipped' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: mcp-test-results
