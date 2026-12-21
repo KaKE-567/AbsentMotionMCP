@@ -26,9 +26,6 @@ internal object ExportTools {
                 .put("name", JSONObject().put("type", "string")))) { b, a -> export(b, a) },
     )
 
-    private fun tool(name: String, description: String, input: JSONObject, run: suspend (McpBridge, JSONObject) -> String): Tool =
-        Triple(name, description, run)
-
     private suspend fun export(b: McpBridge, a: JSONObject): String {
         val e = McpTools.editorOf(b)
         val kind = when (McpTools.string(a, "kind", "video").lowercase()) {

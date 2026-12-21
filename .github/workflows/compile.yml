@@ -10,6 +10,7 @@ on:
       - 'shared/kotlin/**'
       - 'shared/res/**'
       - 'android/src/main/kotlin/**'
+      - 'android/src/test/kotlin/app/absentmotion/mcp/**'
       - 'pc/src/**'
       - 'tools/**'
       - '.github/workflows/compile.yml'
@@ -66,8 +67,8 @@ jobs:
           /var/lib/dpkg/info/ca-certificates-java.postinst configure || true
       - name: Prepare gradle
         run: echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
-      - name: Compile Kotlin (foss and compat)
-        run: ./gradlew :app:compileFossDebugKotlin :app:compileCompatDebugKotlin --no-daemon --stacktrace
+      - name: Compile Kotlin (foss and compat) and run MCP tests
+        run: ./gradlew :app:compileFossDebugKotlin :app:compileCompatDebugKotlin :app:testCompatDebugUnitTest --tests 'app.absentmotion.mcp.*' --no-daemon --stacktrace
 
   desktop-compile:
     runs-on: ubuntu-latest

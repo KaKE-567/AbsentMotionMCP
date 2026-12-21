@@ -3,6 +3,7 @@ package app.absentmotion.mcp
 import app.absentmotion.audio.audioDeclaration
 import app.absentmotion.audio.soundUri
 import app.absentmotion.editor.audioLayer
+import app.absentmotion.editor.fittedToCanvas
 import app.absentmotion.editor.imageLayer
 import app.absentmotion.editor.keepCopy
 import app.absentmotion.editor.videoLayer
@@ -11,10 +12,13 @@ import app.absentmotion.model.MediaDeclaration
 import app.absentmotion.model.Scene
 import app.absentmotion.model.XmlNode
 import app.absentmotion.model.copyLayers
+import app.absentmotion.model.cameraFov
 import app.absentmotion.model.effects
+import app.absentmotion.model.keyframes
+import app.absentmotion.model.mediaTimed
+import app.absentmotion.model.valueAt
 import app.absentmotion.model.formatColor
 import app.absentmotion.model.formatFloats
-import app.absentmotion.model.parseColor
 import app.absentmotion.model.trimmedTo
 import app.absentmotion.model.withContent
 import app.absentmotion.model.withFont
@@ -45,6 +49,7 @@ internal object ProjectTools {
             JSONObject().put("id", e.projectId).put("title", s.title).put("width", s.width).put("height", s.height).put("fps", s.fps)
                 .put("durationMs", s.totalTime).put("playheadMs", e.timeMs).put("selectedId", e.selectedId?.toString() ?: JSONObject.NULL)
                 .put("bgColor", formatColor(s.bgColor)).put("layerCount", s.layers.size)
+                .put("canUndo", e.canUndo).put("canRedo", e.canRedo).put("groupPath", JSONArray(e.groupPath.map { it.toString() }))
                 .put("bookmarks", JSONArray(s.bookmarks)).put("media", mediaArray(s).getJSONArray("media")).toString()
         },
 
@@ -68,7 +73,7 @@ internal object ProjectTools {
             val w = McpTools.int(a, "width", 1080).coerceIn(16, 8192)
             val h = McpTools.int(a, "height", 1920).coerceIn(16, 8192)
             val fps = McpTools.int(a, "fps", 30).coerceIn(1, 120)
-            val bg = parseColor(McpTools.optString(a, "bgColor")) ?: 0xFF000000.toInt()
+            val bg = McpTools.optString(a, "bgColor")?.let(::color) ?: 0xFF000000.toInt()
             val scene = Scene.create(title, w, h, fps, bg)
             val id = withContext(Dispatchers.IO) { b.store.create(scene) }
             if (McpTools.bool(a, "open", true)) {
@@ -83,6 +88,27 @@ internal object ProjectTools {
             val id = e.projectId
             withContext(Dispatchers.IO) { e.saver.flush().get() }
             JSONObject().put("saved", id).toString()
+        },
+
+        tool("history_step", "Undo or redo one step of the open editor history, including manual edits. Verify project_info.id and the latest edit first.", JSONObject()
+            .put("type", "object").put("required", JSONArray(listOf("projectId", "action"))).put("properties", JSONObject()
+                .put("projectId", JSONObject().put("type", "string"))
+                .put("action", JSONObject().put("type", "string").put("enum", JSONArray(listOf("undo", "redo")))))) { b, a ->
+            val e = McpTools.editorOf(b)
+            McpTools.need(e.projectId == a.optString("projectId") && !e.playing, "check projectId and pause playback")
+            val action = a.optString("action")
+            when (action) {
+                "undo" -> {
+                    McpTools.need(e.canUndo, "nothing to undo")
+                    e.undo()
+                }
+                "redo" -> {
+                    McpTools.need(e.canRedo, "nothing to redo")
+                    e.redo()
+                }
+                else -> throw ToolStop("action must be undo or redo")
+            }
+            JSONObject().put("action", action).put("canUndo", e.canUndo).put("canRedo", e.canRedo).toString()
         },
 
         tool("project_update", "Change the open project's title, size, fps, background colour or duration.", JSONObject()
@@ -100,7 +126,7 @@ internal object ProjectTools {
                 val w = McpTools.optInt(a, "width") ?: next.width
                 val h = McpTools.optInt(a, "height") ?: next.height
                 val fps = McpTools.optInt(a, "fps") ?: next.fps
-                val bg = parseColor(McpTools.optString(a, "bgColor")) ?: next.bgColor
+                val bg = McpTools.optString(a, "bgColor")?.let(::color) ?: next.bgColor
                 if (w != next.width || h != next.height || fps != next.fps || bg != next.bgColor) {
                     next = next.withSettings(w.coerceIn(16, 8192), h.coerceIn(16, 8192), fps.coerceIn(1, 120), bg)
                 }
@@ -132,6 +158,25 @@ internal object ProjectTools {
             val id = McpTools.layerIds(a, "id")?.firstOrNull() ?: throw ToolStop("id is required")
             val layer = e.scene.layer(id) ?: throw ToolStop("no layer $id")
             layerJson(layer, e.sampleMs, e.scene.fps, detail = true).toString()
+        },
+
+        tool("layer_fit", "Centre and resize a layer using rendered bounds. fit shows the whole layer, fill covers the canvas, stretch changes aspect ratio. Adjusts all location and scale keys relative to atMs.", JSONObject()
+            .put("type", "object").put("required", JSONArray(listOf("id", "mode"))).put("properties", JSONObject()
+                .put("id", JSONObject().put("type", "string"))
+                .put("mode", JSONObject().put("type", "string").put("enum", JSONArray(listOf("fit", "fill", "stretch"))))
+                .put("atMs", JSONObject().put("type", "integer")))) { b, a ->
+            val e = McpTools.editorOf(b)
+            val scene = e.scene
+            val id = a.optString("id").toLongOrNull() ?: throw ToolStop("invalid id")
+            val layer = scene.layer(id) ?: throw ToolStop("no layer $id")
+            val mode = a.optString("mode")
+            McpTools.need(mode in listOf("fit", "fill", "stretch"), "choose fit, fill or stretch")
+            val at = if (a.has("atMs")) integer(a.opt("atMs"), "atMs") else e.sampleMs.coerceIn(layer.startTime, layer.endTime)
+            McpTools.need(!layer.locked && layer.activeAt(at), "layer must be visible and unlocked at $at ms")
+            val bounds = e.engine.layerBounds(id, at) ?: throw ToolStop("cannot measure layer at $at ms")
+            McpTools.need(b.host.editor === e && e.scene.node === scene.node && !e.playing, "scene changed or playing, pause and retry")
+            e.edit { it.fittedToCanvas(id, bounds, mode, at) ?: throw ToolStop("cannot fit layer $id") }
+            JSONObject().put("id", "$id").put("mode", mode).put("atMs", at).toString()
         },
 
         tool("layer_update", "Update a layer's label, timing, transforms, colour, text content, opacity or lock/hidden state.", JSONObject()
@@ -176,7 +221,7 @@ internal object ProjectTools {
                         n = n.withTransform("scale", McpTools.float(a, "scaleX", sc.getOrElse(0) { 1f }), McpTools.float(a, "scaleY", sc.getOrElse(1) { 1f }))
                     }
                     if (a.has("opacity")) n = n.withTransform("opacity", McpTools.float(a, "opacity", n.opacity).coerceIn(0f, 1f))
-                    McpTools.optString(a, "color")?.let { c -> parseColor(withHash(c))?.let { n = n.withFill("color", it) } }
+                    McpTools.optString(a, "color")?.let { c -> n = n.withFill("color", color(c)) }
                     if (n.kind == "text") {
                         McpTools.optString(a, "text")?.let { n = n.withContent(it) }
                         McpTools.optString(a, "font")?.let { n = n.withFont(it) }
@@ -276,6 +321,7 @@ internal object ProjectTools {
                 else -> app.absentmotion.media.mediaDeclaration(b.context, parsed) ?: audioDeclaration(b.context, parsed) ?: throw ToolStop("unsupported media")
             }
             val kept = withContext(Dispatchers.IO) { e.keepCopy(b.context, media, always = true) }
+            McpTools.need(b.host.editor === e, "project changed during import")
             val start = McpTools.int(a, "startMs", 0).coerceAtLeast(0)
             val sourceFrom = McpTools.int(a, "fromMs", 0).coerceAtLeast(0)
             val sourceTo = McpTools.optInt(a, "toMs")
@@ -285,7 +331,10 @@ internal object ProjectTools {
                 val base: Layer? = when {
                     kept.type.startsWith("audio/") -> s.audioLayer(kept, frameAt)
                     kept.type.startsWith("video/") -> s.videoLayer(kept, frameAt)
-                    else -> s.imageLayer(kept, frameAt, McpTools.int(a, "durationMs", 2000) / 1000).also { it?.let { l -> outId = l.id } }
+                    else -> s.imageLayer(kept, frameAt, 1)?.let { image ->
+                        val duration = McpTools.int(a, "durationMs", 2000).coerceAtLeast(1)
+                        image.withTimes(image.startTime, s.endTimeFor(frameAt, duration))
+                    }
                 }
                 if (base == null) return@edit s
                 var layer: Layer = base
@@ -301,7 +350,9 @@ internal object ProjectTools {
                 s.add(layer, listOf(kept))
             }
             McpTools.need(outId != 0L, "could not add media (unsupported or unreadable)")
-            JSONObject().put("layerId", outId.toString()).put("uri", kept.uri).put("type", kept.type).toString()
+            val imported = e.scene.layer(outId) ?: throw ToolStop("media layer was not added")
+            JSONObject().put("layerId", outId.toString()).put("uri", kept.uri).put("type", kept.type)
+                .put("startMs", imported.startTime).put("endMs", imported.endTime).toString()
         },
 
         tool("media_remove", "Remove a media declaration from the open project, plus any layers that use it.", schema("uri", required = listOf("uri"))) { b, a ->
@@ -352,7 +403,7 @@ internal object ProjectTools {
             val e = McpTools.editorOf(b)
             val sid = McpTools.string(a, "shape", ".rect")
             val def = app.absentmotion.model.ShapeCatalog.byId(sid) ?: throw ToolStop("unknown shape $sid; call shapes_list")
-            val color = parseColor(withHash(McpTools.optString(a, "color") ?: "#ffffffff")) ?: 0xFFFFFFFF.toInt()
+            val fill = color(McpTools.optString(a, "color") ?: "#ffffffff")
             var outId = 0L
             e.edit { s ->
                 val start = McpTools.int(a, "startMs", 0).coerceAtLeast(0)
@@ -364,7 +415,7 @@ internal object ProjectTools {
                 )))
                     .withTransform("location", McpTools.float(a, "x", s.width / 2f), McpTools.float(a, "y", s.height / 2f), 0f)
                     .withProp("size", "vec2", McpTools.float(a, "width", 200f) / 2f, McpTools.float(a, "height", 200f) / 2f)
-                    .let { l -> if (def.fillType == "color") l.withFill("color", color) else l }
+                    .let { l -> if (def.fillType == "color") l.withFill("color", fill) else l }
                     .let { l -> if (a.has("rotation")) l.withRotation(McpTools.float(a, "rotation", 0f)) else l }
                 outId = layer.id
                 s.add(layer)
@@ -388,7 +439,7 @@ internal object ProjectTools {
                 .put("stroke", JSONObject().put("type", "string").put("description", "#RRGGBB outline colour"))
                 .put("bold", JSONObject().put("type", "boolean")))) { b, a ->
             val e = McpTools.editorOf(b)
-            val color = parseColor(withHash(McpTools.optString(a, "color") ?: "#ffffffff")) ?: 0xFFFFFFFF.toInt()
+            val fill = color(McpTools.optString(a, "color") ?: "#ffffffff")
             val text = McpTools.string(a, "text")
             var outId = 0L
             e.edit { s ->
@@ -404,14 +455,13 @@ internal object ProjectTools {
                     "align" to McpTools.string(a, "align", "center"), "textMetrics" to "pixel",
                 )))
                     .withTransform("location", McpTools.float(a, "x", s.width / 2f), McpTools.float(a, "y", s.height / 2f), 0f)
-                    .withFill("color", color)
+                    .withFill("color", fill)
                     .withContent(text)
                     .let { l -> if (a.has("rotation")) l.withRotation(McpTools.float(a, "rotation", 0f)) else l }
                 McpTools.optString(a, "stroke")?.let { sc ->
-                    parseColor(withHash(sc))?.let { c ->
-                        layer = layer.copy(node = layer.node.copy(children = layer.node.children + XmlNode("border", mapOf("direction" to "outside", "id" to "1"),
-                            listOf(XmlNode("color", mapOf("value" to formatColor(c))), XmlNode("size", mapOf("value" to "6.0"))))))
-                    }
+                    val c = color(sc)
+                    layer = layer.copy(node = layer.node.copy(children = layer.node.children + XmlNode("border", mapOf("direction" to "outside", "id" to "1"),
+                        listOf(XmlNode("color", mapOf("value" to formatColor(c))), XmlNode("size", mapOf("value" to "6.0"))))))
                 }
                 outId = layer.id
                 s.add(layer)
@@ -435,24 +485,13 @@ internal object ProjectTools {
                     var n = l.withContent(text)
                     McpTools.optString(a, "font")?.let { n = n.withFont(it) }
                     if (a.has("size")) n = n.withTextSize(McpTools.float(a, "size", 18f))
-                    McpTools.optString(a, "color")?.let { c -> parseColor(withHash(c))?.let { n = n.withFill("color", it) } }
+                    McpTools.optString(a, "color")?.let { c -> n = n.withFill("color", color(c)) }
                     n
                 }
             }
             JSONObject().put("updated", id.toString()).toString()
         },
     )
-
-    private fun tool(name: String, description: String, input: JSONObject, run: suspend (McpBridge, JSONObject) -> String): Tool =
-        Triple(name, description, run)
-
-    private fun schema(prop: String? = null, type: String = "string", required: List<String> = emptyList()): JSONObject {
-        val props = JSONObject()
-        if (prop != null) props.put(prop, JSONObject().put("type", type))
-        return JSONObject().put("type", "object").put("properties", props).put("required", JSONArray(required))
-    }
-
-    private fun withHash(c: String): String = if (c.startsWith("#")) c else "#$c"
 
     private suspend fun waitFor(b: McpBridge, id: String) {
         var tries = 0
@@ -470,6 +509,10 @@ internal object ProjectTools {
             .put("endMs", layer.endTime)
             .put("x", l.location.getOrElse(0) { 0f })
             .put("y", l.location.getOrElse(1) { 0f })
+            .put("z", l.location.getOrElse(2) { 0f })
+            .put("parent", layer.node["parent"] ?: JSONObject.NULL)
+            .put("blend", layer.node["blending"] ?: "normal")
+            .put("clippingMask", layer.node["clippingMask"] == "true")
             .put("rotation", l.rotation)
             .put("scaleX", l.scale.getOrElse(0) { 1f })
             .put("scaleY", l.scale.getOrElse(1) { 1f })
@@ -479,34 +522,56 @@ internal object ProjectTools {
         if (layer.kind == "text") obj.put("text", layer.node.child("content")?.text ?: "")
         layer.mediaFill?.let { obj.put("mediaUri", it.uri) }
         layer.soundUri?.let { obj.put("soundUri", it) }
-        if (layer.effects.isNotEmpty()) obj.put("effects", JSONArray().apply { layer.effects.forEach { e -> put(effectJson(e)) } })
+        if (layer.effects.isNotEmpty()) obj.put("effects", JSONArray().apply { layer.effects.forEachIndexed { i, e -> put(effectJson(e, l.t).put("index", i)) } })
         if (detail) {
-            obj.put("color", formatColor(layer.fillColor))
+            obj.put("sampleMs", t).put("color", formatColor(l.fillColor))
+            obj.put("pivot", JSONArray(l.pivot.toList())).put("tilt", JSONArray(l.tilt.toList())).put("skew", JSONArray(l.skew.toList()))
+            if (layer.kind == "camera") obj.put("fov", l.cameraFov)
+            if (layer.mediaTimed) {
+                obj.put("inTime", layer.node["inTime"]?.toIntOrNull() ?: 0)
+                    .put("outTime", layer.node["outTime"]?.toIntOrNull() ?: JSONObject.NULL)
+                    .put("speedCurve", TimelineTools.curveJson(layer))
+            }
             obj.put("shape", layer.shape)
             if (layer.kind == "text") {
                 obj.put("font", layer.node["font"] ?: JSONObject.NULL)
                 obj.put("textSize", layer.node["size"]?.toFloatOrNull() ?: JSONObject.NULL)
             }
-            val size = layer.prop("size")
+            val size = l.prop("size")
             obj.put("size", JSONObject().put("width", (size?.getOrNull(0) ?: 0f) * 2f).put("height", (size?.getOrNull(1) ?: 0f) * 2f))
-            val length = (layer.endTime - layer.startTime).coerceAtLeast(1)
             val keys = JSONArray()
-            layer.node.child("transform")?.children?.forEach { n ->
-                val list = n.children.filter { it.name == "kf" }
-                if (list.isNotEmpty()) keys.put(JSONObject().put("property", n.name).put("keys", JSONArray(list.map { k ->
-                    JSONObject().put("atMs", layer.startTime + ((k["t"]?.toFloatOrNull() ?: 0f) * length).toInt())
-                        .put("value", k["v"] ?: "").put("easing", k["e"] ?: "")
+            fun addTrack(n: XmlNode, index: Int? = null) {
+                if (n.keyframes.isEmpty()) return
+                val name = if (index == null) n.name else n["name"].orEmpty()
+                val track = JSONObject().put("property", name).put("layerId", layer.id.toString())
+                if (index != null) track.put("effectIndex", index)
+                keys.put(track.put("keys", JSONArray(n.keyframes.map { k ->
+                    val ms = layer.timeOf(k.t)
+                    val value: Any = when {
+                        n["type"] == "string" -> k.v
+                        index == null && name == "rotation" -> k.v.toFloatOrNull()?.let { -it } ?: k.v
+                        index == null && name == "skew" -> JSONArray(k.v.split(',').map { Math.toDegrees(it.toDoubleOrNull() ?: 0.0) })
+                        ',' in k.v -> JSONArray(k.v.split(',').map { it.toFloatOrNull() ?: it })
+                        else -> k.v.toFloatOrNull() ?: k.v.toBooleanStrictOrNull() ?: k.v
+                    }
+                    JSONObject().put("atMs", ms).put("ms", ms).put("value", value).put("easing", k.e ?: "linear")
                 })))
+            }
+            layer.node.child("transform")?.children?.forEach { addTrack(it) }
+            layer.node.child("fov")?.let { addTrack(it) }
+            layer.node.child("fillColor")?.let { addTrack(it) }
+            layer.effects.forEachIndexed { i, effect ->
+                effect.children.filter { it.name == "property" }.forEach { addTrack(it, i) }
             }
             if (keys.length() > 0) obj.put("keyframes", keys)
         }
         return obj
     }
 
-    fun effectJson(e: XmlNode): JSONObject {
+    private fun effectJson(e: XmlNode, t: Float): JSONObject {
         val obj = JSONObject().put("id", e["id"] ?: "").put("hidden", e["hidden"] == "true")
         val props = JSONObject()
-        e.children.forEach { c -> if (c.name == "property") props.put(c["name"] ?: "", c["value"] ?: "") }
+        e.children.forEach { c -> if (c.name == "property") props.put(c["name"] ?: "", c.valueAt(t) ?: "") }
         if (props.length() > 0) obj.put("params", props)
         return obj
     }

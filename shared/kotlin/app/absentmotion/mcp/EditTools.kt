@@ -8,38 +8,35 @@ import app.absentmotion.editor.applyBeatMarkers
 import app.absentmotion.effects.EffectDefinition
 import app.absentmotion.effects.EffectParam
 import app.absentmotion.model.Animations
-import app.absentmotion.model.Keyframe
 import app.absentmotion.model.Layer
 import app.absentmotion.model.MotionSlot
-import app.absentmotion.model.PropRef
 import app.absentmotion.model.TransitionKind
 import app.absentmotion.model.XmlNode
 import app.absentmotion.model.addEffect
+import app.absentmotion.model.cutBetween
 import app.absentmotion.model.effectProperty
 import app.absentmotion.model.effects
-import app.absentmotion.model.formatFloats
 import app.absentmotion.model.mediaLengthMs
 import app.absentmotion.model.mediaTimed
 import app.absentmotion.model.trimmedTo
 import app.absentmotion.model.withAnimation
 import app.absentmotion.model.withEffect
-import app.absentmotion.model.withKeyframes
+import app.absentmotion.model.withEffectProperty
+import app.absentmotion.model.takesEffects
 import app.absentmotion.model.withLayerSpeed
 import app.absentmotion.model.withNormalSpeed
 import app.absentmotion.model.withSplit
-import app.absentmotion.model.withSpeedCurve
 import app.absentmotion.model.withTransition
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.File
 import kotlin.math.roundToInt
 
 internal object EditTools {
 
     val all: List<Tool> = listOf(
-        tool("effects_list", "Search built-in and installed effects by name, id or category. Returns id, name, category and parameters.", JSONObject()
+        tool("effects_list", "Search effects by name, id or category. Returns supported params, ranges and presets. Use a specific query and small limit.", JSONObject()
             .put("type", "object").put("properties", JSONObject()
                 .put("query", JSONObject().put("type", "string"))
                 .put("category", JSONObject().put("type", "string"))
@@ -57,9 +54,15 @@ internal object EditTools {
                 .put("effects", JSONArray().apply {
                     list.forEach { d ->
                         put(JSONObject().put("id", d.id).put("name", d.name).put("category", d.category ?: "").put("description", d.description)
+                            .put("available", d.available).put("presets", JSONArray(d.presets.map { it.slug }))
                             .put("params", JSONArray().apply {
                                 d.params.forEach { p ->
-                                    put(JSONObject().put("id", p.id).put("label", p.label).put("type", p.kind).put("default", p.missingDefault).put("options", JSONArray(p.options)))
+                                    val param = JSONObject().put("id", p.id).put("label", p.label).put("type", p.kind)
+                                        .put("default", p.default).put("options", JSONArray(p.options))
+                                    if (p.min > -Float.MAX_VALUE) param.put("min", p.min)
+                                    if (p.max < Float.MAX_VALUE) param.put("max", p.max)
+                                    if (p.unit.isNotEmpty()) param.put("unit", p.unit)
+                                    put(param)
                                 }
                             }))
                     }
@@ -78,24 +81,27 @@ internal object EditTools {
             val rawId = McpTools.string(a, "effectId")
             val def = catalog.find(rawId) ?: catalog.find("absent.$rawId")
                 ?: catalog.definitions.firstOrNull { it.name.equals(rawId, ignoreCase = true) }
-                ?: catalog.definitions.firstOrNull { it.name.lowercase().contains(rawId.lowercase()) }
                 ?: throw ToolStop("unknown effect $rawId; call effects_list")
             val layer = e.scene.layer(layerId) ?: throw ToolStop("no layer $layerId")
+            McpTools.need(def.available, "effect ${def.id} unavailable")
+            McpTools.need(!layer.locked && layer.takesEffects, "layer $layerId cannot take effects or is locked")
             val preset = McpTools.optString(a, "preset")?.let { name ->
                 def.presets.firstOrNull { it.name.equals(name, ignoreCase = true) || it.slug == name }
+                    ?: throw ToolStop("unknown preset $name for ${def.id}, check effects_list")
             }
             val lengthMs = (layer.endTime - layer.startTime).coerceAtLeast(1)
             var instance = if (preset != null) def.instance(preset, lengthMs) else def.instance()
-            McpTools.objects(a, "params").firstOrNull()?.let { params ->
-                instance = applyParams(def, instance, params)
+            if (a.has("params")) {
+                val params = a.optJSONObject("params") ?: throw ToolStop("params must be an object")
+                if (params.length() > 0) instance = applyParams(def, instance, params, layer)
             }
             var index = -1
             e.edit { s -> s.update(layerId) { l -> index = l.effects.size; l.addEffect(instance) } }
             JSONObject().put("layerId", layerId.toString()).put("effectId", def.id).put("index", index).toString()
         },
 
-        tool("effect_update", "Change parameters of an effect on a layer (by index or effect id).", JSONObject()
-            .put("type", "object").put("required", JSONArray().put("layerId")).put("properties", JSONObject()
+        tool("effect_update", "Change effect parameters by index or effect id. Animated parameters update at the playhead.", JSONObject()
+            .put("type", "object").put("required", JSONArray().put("layerId").put("params")).put("properties", JSONObject()
                 .put("layerId", JSONObject().put("type", "string"))
                 .put("index", JSONObject().put("type", "integer"))
                 .put("effectId", JSONObject().put("type", "string"))
@@ -108,12 +114,11 @@ internal object EditTools {
             } ?: throw ToolStop("index or effectId is required")
             McpTools.need(index in layer.effects.indices, "no effect at index $index")
             val def = e.engine.effects.value.find(layer.effects[index]["id"] ?: "")
-            val params = a.optJSONObject("params") ?: McpTools.objects(a, "params").firstOrNull() ?: throw ToolStop("params are required")
-            e.edit { s ->
-                s.update(layerId) { l ->
-                    l.withEffect(index) { child -> if (def != null) applyParams(def, child, params) else patchRaw(child, params) }
-                }
-            }
+            McpTools.need(!layer.locked, "layer $layerId is locked")
+            val params = a.optJSONObject("params") ?: throw ToolStop("params must be an object")
+            val at = layer.at(e.sampleMs.coerceIn(layer.startTime, layer.endTime), e.scene.fps)
+            val updated = applyParams(def, layer.effects[index], params, at)
+            e.edit { s -> s.update(layerId) { l -> l.withEffect(index) { updated } } }
             JSONObject().put("layerId", layerId.toString()).put("index", index).toString()
         },
 
@@ -135,44 +140,6 @@ internal object EditTools {
                 }
             }
             JSONObject().put("removed", index).toString()
-        },
-
-        tool("keyframes_set", "Set keyframes on a layer property: location ([x,y]), scale ([x,y]), rotation (degrees), opacity (0..1), or an effect parameter with effectIndex. Each key: {ms, value, easing?}. Easing examples: 'cubicBezier 0.42 0 0.58 1', 'bounce 0.3 0.8', 'elastic 0.25 1 0.5 1', 'linear'. Pass an empty keys array to clear keyframes.", JSONObject()
-            .put("type", "object").put("required", JSONArray().put("layerId").put("property").put("keys")).put("properties", JSONObject()
-                .put("layerId", JSONObject().put("type", "string"))
-                .put("property", JSONObject().put("type", "string"))
-                .put("effectIndex", JSONObject().put("type", "integer").put("description", "set an effect parameter by index"))
-                .put("keys", JSONObject().put("type", "array").put("items", JSONObject().put("type", "object"))))) { b, a ->
-            val e = McpTools.editorOf(b)
-            val layerId = McpTools.layerIds(a, "layerId")?.firstOrNull() ?: throw ToolStop("layerId is required")
-            val property = McpTools.string(a, "property")
-            val layer = e.scene.layer(layerId) ?: throw ToolStop("no layer $layerId")
-            val length = (layer.endTime - layer.startTime).coerceAtLeast(1).toFloat()
-            val rawKeys = McpTools.objects(a, "keys")
-            val effectIndex = McpTools.optInt(a, "effectIndex")
-            val keys = rawKeys.map { k ->
-                val ms = McpTools.int(k, "ms", layer.startTime).coerceIn(layer.startTime, layer.endTime)
-                val v = k.opt("value") ?: throw ToolStop("each key needs a value")
-                val value = when {
-                    effectIndex != null -> if (v is JSONArray) formatFloats(FloatArray(v.length()) { v.optDouble(it).toFloat() }) else if (v is Number) formatFloats(floatArrayOf(v.toFloat())) else v.toString()
-                    property == "location" -> formatFloats(vec3(v, layer.location))
-                    property == "scale" -> formatFloats(vec2(v, layer.scale))
-                    property == "rotation" -> formatFloats(floatArrayOf(-numberOf(v)))
-                    property == "opacity" -> formatFloats(floatArrayOf(numberOf(v).coerceIn(0f, 1f)))
-                    else -> if (v is JSONArray) formatFloats(FloatArray(v.length()) { v.optDouble(it).toFloat() }) else v.toString()
-                }
-                Keyframe((ms - layer.startTime) / length, value, McpTools.optString(k, "easing"))
-            }.sortedBy { it.t }
-            e.edit { s ->
-                s.update(layerId) { l ->
-                    if (effectIndex != null) l.withEffectKeys(effectIndex, property, keys)
-                    else {
-                        val ref = PropRef(PropRef.Kind.Transform, property)
-                        l.withElement(ref, (l.element(ref) ?: XmlNode(property)).withKeyframes(keys))
-                    }
-                }
-            }
-            JSONObject().put("layerId", layerId.toString()).put("property", property).put("count", keys.size).toString()
         },
 
         tool("animation_add", "Add a built-in entrance/out/loop animation to a layer. slot: in, out or loop. durationMs 100..2000 (loops 200..4000).", JSONObject()
@@ -220,6 +187,8 @@ internal object EditTools {
                 ?: TransitionKind.entries.firstOrNull { it.id.replace("-", "").equals(kindName.replace("-", ""), ignoreCase = true) }
                 ?: throw ToolStop("unknown transition $kindName; call transitions_list")
             val ms = McpTools.int(a, "durationMs", 500)
+            val cut = e.scene.cutBetween(from, to) ?: throw ToolStop("need distinct, consecutive visual layers")
+            McpTools.need(!cut.first.locked && !cut.second.locked, "transition layer locked")
             var note: String? = null
             e.edit { s -> val r = s.withTransition(from, to, kind, ms); note = r.note?.toString(); r.scene }
             JSONObject().put("kind", kind.id).put("durationMs", ms).put("note", note ?: JSONObject.NULL).toString()
@@ -243,8 +212,8 @@ internal object EditTools {
                 val layer = s.layer(layerId) ?: return@edit s
                 s.withSplit(layer, frame, Layer.newId())?.also { changed = true } ?: s
             }
-            McpTools.need(changed, "cannot split layer $layerId at $atMs ms")
             val added = e.scene.layers.filter { it.id !in before }.map { it.id.toString() }
+            McpTools.need(changed && added.isNotEmpty(), "cannot split layer $layerId at $atMs ms")
             JSONObject().put("layerId", layerId.toString()).put("newIds", JSONArray(added)).toString()
         },
 
@@ -286,13 +255,13 @@ internal object EditTools {
             val e = McpTools.editorOf(b)
             val layerId = McpTools.layerIds(a, "layerId")?.firstOrNull() ?: throw ToolStop("layerId is required")
             val c = McpTools.string(a, "color")
-            val argb = app.absentmotion.model.parseColor(if (c.startsWith("#")) c else "#$c") ?: throw ToolStop("bad colour $c")
+            val argb = color(c)
             McpTools.need(e.scene.layer(layerId) != null, "no layer $layerId")
             e.edit { s -> s.update(layerId) { it.withFill("color", argb) } }
             JSONObject().put("layerId", layerId.toString()).put("color", app.absentmotion.model.formatColor(argb)).toString()
         },
 
-        tool("beats_analyze", "Analyse a layer's sound (or the project's main audio) and return beat times in ms plus bpm.", JSONObject()
+        tool("beats_analyze", "Analyse a layer's sound (or the project's main audio) and return beatMs, beatFrames, snappedMs, strength and bpm. Select accents for layer_split_many.", JSONObject()
             .put("type", "object").put("properties", JSONObject()
                 .put("layerId", JSONObject().put("type", "string"))
                 .put("sensitivity", JSONObject().put("type", "number"))
@@ -303,8 +272,10 @@ internal object EditTools {
             val layer = audioLayerOf(s, a)
             val analysis = withContext(Dispatchers.IO) { analyzeLayerBeats(b.context, s, layer) }
             val hits = analysis.pick(bandOf(a), modeOf(a), McpTools.float(a, "sensitivity", 0.5f))
+            val frames = hits.map { ((layer.startTime + it.atMs) * s.fps / 1000.0).roundToInt() }
             JSONObject().put("layerId", layer.id.toString()).put("bpm", analysis.bpm).put("durationMs", analysis.durationMs)
                 .put("beatMs", JSONArray(hits.map { (layer.startTime + it.atMs).roundToInt() }))
+                .put("beatFrames", JSONArray(frames)).put("snappedMs", JSONArray(frames.map(s::frameStart)))
                 .put("strength", JSONArray(hits.map { it.strength })).toString()
         },
 
@@ -320,28 +291,9 @@ internal object EditTools {
             val layer = audioLayerOf(s, a)
             val analysis = withContext(Dispatchers.IO) { analyzeLayerBeats(b.context, s, layer) }
             val hits = analysis.pick(bandOf(a), modeOf(a), McpTools.float(a, "sensitivity", 0.5f))
+            McpTools.need(b.host.editor === e && e.scene.node === s.node, "scene changed during analysis, retry")
             val added = e.applyBeatMarkers(layer, hits, replaceInClip = McpTools.bool(a, "replace", true))
             JSONObject().put("added", added).put("bpm", analysis.bpm).put("bookmarks", JSONArray(e.scene.bookmarks)).toString()
-        },
-
-        tool("frame_preview", "Render the open project at a time (ms). Returns the PNG as an image you can look at, plus a summary text.", JSONObject()
-            .put("type", "object").put("properties", JSONObject()
-                .put("atMs", JSONObject().put("type", "integer"))
-                .put("width", JSONObject().put("type", "integer"))
-                .put("height", JSONObject().put("type", "integer")))) { b, a ->
-            val e = McpTools.editorOf(b)
-            val s = e.scene
-            val at = McpTools.int(a, "atMs", e.timeMs).coerceIn(0, maxOf(s.totalTime - 1, 0))
-            val longSide = maxOf(s.width, s.height, 1)
-            val fit = minOf(1f, 720f / longSide)
-            val w = McpTools.optInt(a, "width") ?: maxOf(1, (s.width * fit).toInt())
-            val h = McpTools.optInt(a, "height") ?: maxOf(1, (s.height * fit).toInt())
-            val dir = File(b.context.cacheDir, "mcp-previews").apply { mkdirs() }
-            val file = File(dir, "preview-${e.projectId}-$at.png")
-            val ok = e.engine.stillPng(s, at, w, h, file)
-            McpTools.need(ok && file.isFile, "could not render the preview frame")
-            JSONObject().put("image", file.absolutePath).put("mime", "image/png")
-                .put("atMs", at).put("width", w).put("height", h).toString()
         },
 
         tool("layer_blend", "Set a layer's blending mode. modes: normal, multiply, darken, darker-color, color-burn, linear-burn, screen, lighten, lighter-color, color-dodge, linear-dodge, overlay, soft-light, hard-light, soft-overlay, vivid-light, linear-light, pin-light, diff, exclusion, subtract, divide, hue, saturation, color, luminance, mask, exclude.", JSONObject()
@@ -368,62 +320,6 @@ internal object EditTools {
             JSONObject().put("id", id.toString()).put("clippingMask", on).toString()
         },
 
-        tool("layer_parent", "Parent layers to a target layer (children follow its transforms).", JSONObject()
-            .put("type", "object").put("required", JSONArray().put("ids").put("parent")).put("properties", JSONObject()
-                .put("ids", JSONObject().put("type", "array").put("items", JSONObject().put("type", "string")))
-                .put("parent", JSONObject().put("type", "string")))) { b, a ->
-            val e = McpTools.editorOf(b)
-            val ids = McpTools.layerIds(a)?.takeIf { it.isNotEmpty() } ?: throw ToolStop("ids are required")
-            val parent = McpTools.layerIds(a, "parent")?.firstOrNull() ?: throw ToolStop("parent is required")
-            McpTools.need(e.scene.layer(parent) != null, "no parent layer $parent")
-            e.edit { s -> ids.fold(s) { acc, id -> if (id == parent) acc else acc.update(id) { l -> l.copy(node = l.node.with("parent", "$parent")) } } }
-            JSONObject().put("parented", JSONArray(ids.map { it.toString() })).put("parent", parent.toString()).toString()
-        },
-
-        tool("speed_curve", "Set a speed ramp on a video/audio layer: points like {u:0..1, speed} (1 = normal). Great for slow-mo into a cut: [{\"u\":0,\"speed\":0.3},{\"u\":0.6,\"speed\":0.3},{\"u\":0.62,\"speed\":1.6},{\"u\":1,\"speed\":1.6}]. Pass empty points to reset.", JSONObject()
-            .put("type", "object").put("required", JSONArray().put("layerId")).put("properties", JSONObject()
-                .put("layerId", JSONObject().put("type", "string"))
-                .put("points", JSONObject().put("type", "array").put("items", JSONObject().put("type", "object"))))) { b, a ->
-            val e = McpTools.editorOf(b)
-            val layerId = McpTools.layerIds(a, "layerId")?.firstOrNull() ?: throw ToolStop("layerId is required")
-            val raw = McpTools.objects(a, "points")
-            val layer = e.scene.layer(layerId) ?: throw ToolStop("no layer $layerId")
-            McpTools.need(layer.mediaTimed, "speed curves work on video and audio layers")
-            val points = if (raw.isEmpty()) null else raw.map { p ->
-                val u = McpTools.float(p, "u", 0f).coerceIn(0f, 1f)
-                val speed = McpTools.float(p, "speed", 1f).coerceIn(0.1f, 10f)
-                app.absentmotion.model.CurvePoint(u, speed, McpTools.optString(p, "ease"))
-            }.sortedBy { it.u }
-            McpTools.need(points == null || points.size in 2..10, "need 2..10 curve points")
-            e.edit { s -> s.update(layerId) { it.withSpeedCurve(points) } }
-            JSONObject().put("layerId", layerId.toString()).put("points", points?.size ?: 0).toString()
-        },
-
-        tool("camera_add", "Add a 3D camera layer and optionally parent layers to it so camera moves move the scene. fov 10..150.", JSONObject()
-            .put("type", "object").put("properties", JSONObject()
-                .put("fov", JSONObject().put("type", "number"))
-                .put("parentIds", JSONObject().put("type", "array").put("items", JSONObject().put("type", "string")))
-                .put("startMs", JSONObject().put("type", "integer"))
-                .put("endMs", JSONObject().put("type", "integer")))) { b, a ->
-            val e = McpTools.editorOf(b)
-            var outId = 0L
-            e.edit { s ->
-                val start = McpTools.int(a, "startMs", 0).coerceAtLeast(0)
-                val end = McpTools.optInt(a, "endMs")?.coerceAtLeast(start + 1) ?: maxOf(s.totalTime, start + 1)
-                val cam = Layer(XmlNode("camera", linkedMapOf(
-                    "id" to "${Layer.newId()}", "label" to "Camera",
-                    "startTime" to "$start", "endTime" to "$end",
-                )))
-                val fov = McpTools.optInt(a, "fov")
-                val withFov = if (fov != null) cam.withValue(app.absentmotion.model.CameraFov, formatFloats(floatArrayOf(fov.toFloat().coerceIn(10f, 150f)))) else cam
-                outId = withFov.id
-                var next = s.add(withFov)
-                McpTools.layerIds(a, "parentIds")?.forEach { childId -> next = next.update(childId) { l -> l.copy(node = l.node.with("parent", "${withFov.id}")) } }
-                next
-            }
-            JSONObject().put("layerId", outId.toString()).toString()
-        },
-
         tool("playhead_set", "Move the editor playhead to a time in ms.", schema("atMs", type = "integer", required = listOf("atMs"))) { b, a ->
             val e = McpTools.editorOf(b)
             val at = McpTools.int(a, "atMs", 0).coerceAtLeast(0)
@@ -431,35 +327,6 @@ internal object EditTools {
             JSONObject().put("timeMs", e.timeMs).toString()
         },
     )
-
-    private fun tool(name: String, description: String, input: JSONObject, run: suspend (McpBridge, JSONObject) -> String): Tool =
-        Triple(name, description, run)
-
-    private fun schema(prop: String? = null, type: String = "string", required: List<String> = emptyList()): JSONObject {
-        val props = JSONObject()
-        if (prop != null) props.put(prop, JSONObject().put("type", type))
-        return JSONObject().put("type", "object").put("properties", props).put("required", JSONArray(required))
-    }
-
-    private fun numberOf(v: Any?): Float = when (v) {
-        is Number -> v.toFloat()
-        is String -> v.trim().toFloatOrNull() ?: throw ToolStop("bad number $v")
-        else -> throw ToolStop("bad number")
-    }
-
-    private fun vec2(v: Any?, fallback: FloatArray): FloatArray = when (v) {
-        is JSONArray -> floatArrayOf(numberOf(v.opt(0)), numberOf(v.opt(1)))
-        is String -> v.split(',').mapNotNull { it.trim().toFloatOrNull() }.toFloatArray().let { if (it.size == 1) floatArrayOf(it[0], it[0]) else it }
-        is Number -> floatArrayOf(v.toFloat(), v.toFloat())
-        else -> fallback
-    }
-
-    private fun vec3(v: Any?, fallback: FloatArray): FloatArray = when (v) {
-        is JSONArray -> floatArrayOf(numberOf(v.opt(0)), numberOf(v.opt(1)), v.opt(2)?.let { numberOf(it) } ?: fallback.getOrElse(2) { 0f })
-        is String -> v.split(',').mapNotNull { it.trim().toFloatOrNull() }.toFloatArray()
-        is Number -> floatArrayOf(v.toFloat(), fallback.getOrElse(1) { 0f }, fallback.getOrElse(2) { 0f })
-        else -> fallback
-    }
 
     private fun bandOf(a: JSONObject): BeatBand = when (McpTools.string(a, "band", "all").lowercase()) {
         "bass" -> BeatBand.Bass
@@ -472,49 +339,56 @@ internal object EditTools {
 
     private fun audioLayerOf(s: app.absentmotion.model.Scene, a: JSONObject): Layer {
         val layerId = McpTools.layerIds(a, "layerId")?.firstOrNull()
-        val layer = layerId?.let { s.layer(it) }
-            ?: s.layers.firstOrNull { it.soundUri != null && it.kind == "audio" }
+        val layer = if (a.has("layerId")) {
+            layerId?.let { s.layer(it) } ?: throw ToolStop("no audio source with the given layerId")
+        } else s.layers.firstOrNull { it.soundUri != null && it.kind == "audio" }
             ?: s.layers.firstOrNull { it.soundUri != null }
             ?: throw ToolStop("no audio layer in the project")
         McpTools.need(layer.soundUri != null, "layer ${layer.id} has no sound")
         return layer
     }
 
-    internal fun applyParams(def: EffectDefinition, instance: XmlNode, params: JSONObject): XmlNode {
-        fun param(id: String) = def.params.firstOrNull { it.id == id }
-        fun format(p: EffectParam?, value: Any?): String = when (p?.kind) {
-            "color" -> {
-                val text = value?.toString().orEmpty().lowercase()
-                if (text.startsWith("#")) (if (text.length == 7) "#ff" + text.drop(1) else text) else text
-            }
-            "point" -> if (value is JSONArray) formatFloats(floatArrayOf(numberOf(value.opt(0)), numberOf(value.opt(1)))) else value.toString()
-            "switch" -> if (value is Boolean) value.toString() else if (numberOf(value) != 0f) "true" else "false"
-            "choice" -> when (value) {
-                is Number -> value.toInt().toString()
-                is String -> value.toIntOrNull()?.toString() ?: p.options.indexOfFirst { it.equals(value, ignoreCase = true) }.takeIf { it >= 0 }?.toString() ?: value
-                else -> value.toString()
-            }
-            else -> when (value) {
-                is Number -> formatFloats(floatArrayOf(value.toFloat()))
-                is String -> value
-                else -> value.toString()
-            }
+    private fun applyParams(def: EffectDefinition?, instance: XmlNode, params: JSONObject, at: Layer): XmlNode {
+        McpTools.need(params.length() > 0, "provide at least one parameter")
+        var next = instance
+        for (name in params.keys()) {
+            val p = def?.params?.firstOrNull { it.id == name }
+            val old = next.effectProperty(name)
+            McpTools.need(p != null || (def == null && old != null), "unknown parameter $name, check effects_list")
+            McpTools.need(!params.isNull(name), "missing value for $name")
+            val raw = params.get(name)
+            val value = if (p != null) effectValue(p, raw) else raw.toString()
+            next = next.withEffectProperty(name, p?.type ?: old?.get("type") ?: "float", value, at.t, at.snap)
         }
-        return instance.copy(children = instance.children.map { c ->
-            val name = c["name"] ?: ""
-            if (c.name == "property" && params.has(name)) c.with("value", format(param(name), params.opt(name))) else c
-        })
+        return next
     }
+}
 
-    private fun patchRaw(instance: XmlNode, params: JSONObject): XmlNode = instance.copy(children = instance.children.map { c ->
-        val name = c["name"] ?: ""
-        if (c.name == "property" && params.has(name)) c.with("value", params.opt(name)?.toString() ?: "") else c
-    })
-
-    private fun Layer.withEffectKeys(index: Int, property: String, keys: List<Keyframe>): Layer =
-        withEffect(index) { e ->
-            val old = e.effectProperty(property)
-            val fresh = XmlNode("property", mapOf("name" to property, "type" to if (property == "color") "color" else "float")).withKeyframes(keys)
-            e.copy(children = if (old == null) e.children + fresh else e.children.map { if (it === old) old.withKeyframes(keys) else it })
+internal fun effectValue(p: EffectParam, raw: Any): String {
+    fun fail(): Nothing = throw ToolStop("invalid ${p.kind} value for ${p.id}")
+    return when (p.kind) {
+        "color" -> app.absentmotion.model.formatColor(color(raw.toString()))
+        "switch" -> when (raw.toString()) {
+            "true", "1" -> "true"
+            "false", "0" -> "false"
+            else -> fail()
         }
+        "text" -> raw as? String ?: fail()
+        "choice" -> {
+            val index = raw.toString().toIntOrNull() ?: p.options.indexOfFirst { it.equals(raw.toString(), ignoreCase = true) }
+            if (index !in p.options.indices) fail()
+            index.toString()
+        }
+        "point", "wheel" -> {
+            val array = raw as? JSONArray ?: fail()
+            if (array.length() != (if (p.kind == "point") 2 else 3)) fail()
+            for (i in 0 until array.length()) number(array.opt(i), p.id)
+            p.format(array)
+        }
+        else -> {
+            val n = number(raw, p.id)
+            McpTools.need(n in p.min..p.max, "${p.id} must be in ${p.min}..${p.max}")
+            p.format(n)
+        }
+    }
 }

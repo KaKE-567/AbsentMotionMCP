@@ -22,33 +22,21 @@ interface McpHost {
 
 class McpTools(private val bridge: McpBridge) {
 
-    fun descriptors(): JSONArray {
-        val tools = JSONArray()
-        for ((name, description, schema) in all) {
-            tools.put(JSONObject().put("name", name).put("description", description).put("inputSchema", schema))
-        }
-        return tools
+    fun descriptors(): JSONArray = JSONArray().apply {
+        for (tool in all) put(tool.descriptor())
     }
 
-    suspend fun dispatch(name: String, args: JSONObject): String = withContext(Dispatchers.Main) {
-        val tool = all.firstOrNull { it.first == name } ?: throw JsonRpcError(-32602, "unknown tool $name")
-        try {
-            tool.third.invoke(bridge, args)
-        } catch (e: JsonRpcError) {
-            throw e
-        } catch (e: ToolStop) {
-            throw JsonRpcError(-32000, e.message ?: "failed")
-        } catch (e: kotlinx.coroutines.CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            throw JsonRpcError(-32000, e.message?.takeIf { it.isNotBlank() } ?: (e.toString() + " in $name"))
-        }
+    suspend fun dispatch(name: String, args: JSONObject): JSONArray = withContext(Dispatchers.Main) {
+        val tool = all.firstOrNull { it.name == name } ?: throw JsonRpcError(-32602, "unknown tool $name")
+        tool.checkRequired(args)
+        tool.execute(bridge, args)
     }
-
-    private val all: List<Triple<String, String, suspend (McpBridge, JSONObject) -> String>> =
-        ProjectTools.all + EditTools.all + ExportTools.all
 
     companion object {
+        internal val all by lazy {
+            ProjectTools.all + EditTools.all + MotionTools.all + TimelineTools.all + PreviewTools.all + ExportTools.all
+        }
+
         fun need(condition: Boolean, message: String) {
             if (!condition) throw ToolStop(message)
         }
@@ -114,4 +102,50 @@ class McpTools(private val bridge: McpBridge) {
 
 class ToolStop(message: String) : Exception(message)
 
-typealias Tool = Triple<String, String, suspend (McpBridge, JSONObject) -> String>
+internal class Tool(
+    val name: String,
+    private val description: String,
+    private val inputSchema: JSONObject,
+    val execute: suspend (McpBridge, JSONObject) -> JSONArray,
+) {
+    fun descriptor(): JSONObject = JSONObject()
+        .put("name", name).put("description", description).put("inputSchema", inputSchema)
+
+    fun checkRequired(args: JSONObject) {
+        val required = inputSchema.optJSONArray("required") ?: return
+        for (i in 0 until required.length()) {
+            val key = required.getString(i)
+            if (args.isNull(key)) throw ToolStop("$name requires $key")
+        }
+    }
+}
+
+internal fun textBlock(text: String): JSONObject = JSONObject().put("type", "text").put("text", text)
+
+internal fun tool(name: String, description: String, input: JSONObject, run: suspend (McpBridge, JSONObject) -> String): Tool =
+    Tool(name, description, input) { bridge, args -> JSONArray().put(textBlock(run(bridge, args))) }
+
+internal fun schema(prop: String? = null, type: String = "string", required: List<String> = emptyList()): JSONObject {
+    val props = JSONObject()
+    if (prop != null) {
+        val spec = JSONObject().put("type", type)
+        if (type == "array") spec.put("items", JSONObject().put("type", if (prop == "times") "integer" else "string"))
+        props.put(prop, spec)
+    }
+    return JSONObject().put("type", "object").put("properties", props).put("required", JSONArray(required))
+}
+
+internal fun integer(raw: Any?, name: String): Int {
+    val n = (raw as? Number)?.toDouble() ?: throw ToolStop("$name must be an integer")
+    if (n != n.toInt().toDouble()) throw ToolStop("$name must be an integer")
+    return n.toInt()
+}
+
+internal fun number(raw: Any?, name: String): Float =
+    raw?.toString()?.toFloatOrNull()?.takeIf { it.isFinite() } ?: throw ToolStop("$name must be a finite number")
+
+internal fun color(text: String): Int {
+    val hex = text.removePrefix("#")
+    return app.absentmotion.model.parseColor(if (hex.length == 6) "ff$hex" else hex)
+        ?: throw ToolStop("expected #RRGGBB or #AARRGGBB, got $text")
+}
