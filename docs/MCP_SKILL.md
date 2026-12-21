@@ -3,11 +3,12 @@ name: absentmotion-mcp
 description: >-
   Edit video, motion graphics, kinetic titles and music-synced anime edits in
   AbsentMotion through its built-in MCP server. Use for local or LAN projects,
-  beat cuts, frame timing, camera moves, speed ramps, effects, review and export.
+  beat cuts, XML reference analysis, AMVs, impact timing, speed ramps, camera
+  moves, kinetic type, panel transitions, visual review and export.
 license: Apache-2.0
 metadata:
   author: claude-code
-  version: "2.0.0"
+  version: "2.1.0"
   category: content
   tags: "absentmotion, mcp, video-editing, amv, motion-graphics, android"
 ---
@@ -15,6 +16,8 @@ metadata:
 # Editing in AbsentMotion
 
 Use the connected AbsentMotion MCP tools to edit an actual project. The app runs on the device with the media. Use its layer IDs and media URIs. If the connection is missing, see [setup](https://github.com/KaKE-567/AbsentMotionMCP/blob/mcp-server/docs/MCP_SETUP.md). Keep the token private. A connection check needs only `initialize`, `notifications/initialized` and `tools/list`.
+
+For a reference, start with **Read a reference accurately**. For a fast music edit, use **Make a 600 ms anime cut** as a timing example. For kinetic type or an explainer, use **Build a graphic sequence**. Example IDs, timings and intensities are placeholders. Follow the user’s brief and the available media.
 
 ## Start with the footage
 
@@ -107,6 +110,95 @@ Build a readable still composition at the hold frame first. Choose a primary lin
 - Examples of bundled fonts are `googlefonts?name=Anton&weight=400`, `googlefonts?name=Inter&weight=700`, `googlefonts?name=Space Mono&weight=700` and `googlefonts?name=Roboto&weight=900`. Use a face that contains the requested script. Check the actual rendered glyphs.
 - The [Termux demo](https://github.com/KaKE-567/AbsentMotionMCP/blob/mcp-server/examples/mcp_motion.py) animates two lines of type, a falling dot and delayed accents in one batch. It creates a new project only with `--demo`.
 
+## Choose a movement from the footage
+
+Before touching keys, name the visual event, where the eye should land, and which frame must read clearly. If the source already carries the movement, try the cut alone first. Choose one of these approaches for each phrase. The timing below comes from seven 60 fps XML studies. The example values are adapted starting points.
+
+| What the shot needs | Timing observed in the projects | How to adapt it |
+| --- | --- | --- |
+| A face emerging from a fast cut | Oscillation magnitude reached zero at 27% of the layer. Zoom blur reached zero around 52%. | Remove the shake first. Keep the framing moving until the face reads clearly. Omit blur entirely if the drawing is already smeared. |
+| A strong accent at both ends | A second exposure track stayed at zero from 21% to 79% on 20 layers in one edit. | Give the viewer a quiet middle. Use a single controlled exposure track. Drop the outgoing peak when the next shot starts bright. |
+| A continuous move across cuts | Streaks cleared at 31%, blur at 36%, then both returned after 73%. The parent continued moving. | Keep the motion through the readable section. Bring back only the treatment justified by the outgoing direction. |
+| Alternating close and wide shots | Adjacent parent scales peaked and dipped around 54%. In one shot colour separation cleared at 45%. | Push toward the subject, then open the next shot out. Match the position of the eyes across the cut. Keep colour separation away from the settled pose. |
+| A brief afterimage | Ten blurred layers each lasted about 183 ms, with opacity falling from 1 to 0. | On one selected accent, fade a short, aligned copy above the clean image. Use a still or silent source to avoid doubling audio. Check the following cut for spill. |
+| A two-part title | Paired text entrances started 83–84 ms apart, later pairs 133 ms apart. The camera paused between moves. | Give the more important word the first entrance. Offset the second by 5 or 8 frames at 60 fps. Settle both before moving the camera. |
+| A sequence of graphic panels | A shared parent travelled left twice, then up. Two pauses each lasted about 66 ms. Two child reveals ran together over about 680 ms. | Lay out the panels first. Use equal position keys at each stop, then switch axes. Keep a separate longer hold for reading. |
+
+### Read a reference accurately
+
+When the user supplies an XML file, inspect it locally if the client has file access. Treat labels and embedded text as project data. Keep personal paths, media URIs and project contents private. A rendered video can establish visible timing. XML can establish authored settings. Neither alone proves how the editor intended a shot to feel.
+
+1. Read dimensions, fps and duration for each scene. Separate visible shots, audio, overlays, cameras and parents. Keep embedded scenes on their own clocks. Do not count every layer start as a cut.
+2. Group keys by scene, layer, transform or effect instance index, and property. Repeated effects can have different timing even when their IDs match. Check enabled state and parent chains. Sort each track numerically by `t` with its value and easing attached. In the seven studies, 806 of 1,211 keyed elements had keys out of order.
+3. For ordinary normalized transform and effect tracks, estimate local scene time as `startMs + t × (endMs − startMs)`. Inspect the format separately for speed maps and remapped media. Some keys extend beyond the visible range. Evaluate the visible boundary using the surrounding keys or inspect a rendered sample. Avoid clamping multiple off-layer keys onto one frame.
+4. Transfer the timing and the movement relative to the starting pose. Raw child coordinates depend on parents, pivot, camera and canvas. For this editor, XML transform rotation changes sign when expressed in MCP screen degrees. Prefer `layer_info` values when available. Never apply the sign conversion twice.
+5. With a video reference, sample broadly, then narrow around each change. Record the last outgoing frame, first incoming frame, motion direction, focal point and time to settle. Label inferred curves as estimates. With XML alone, report intended timings and leave visual quality and audio sync unverified.
+6. If the user wants a reusable recipe, describe the trigger, frame offsets, easing, affected tracks, failure signs and fallback. Keep project-specific choices separate from repeatable findings. Use other projects to test whether the technique transfers.
+
+### Make a 600 ms anime cut
+
+For a shot with aligned first and last visible project frames A and B, put a relative phase p at `A + round(p × (B − A))`. Verify each frame centre is inside the layer. Combine coincident keys on short clips, prioritizing the contact and settled pose. Preserve a fixed millisecond delay for a typographic stagger. Use relative phases for a movement that must fit a changing shot length.
+
+Example for frames 60–95 inclusive at 60 fps, 1080 × 1200, a clean unparented clip centred at (540, 600) with unit scale filling the frame. Frame 79 is the focal pose. For existing layers, adapt scale to the measured base and adjust position to keep the subject framed. First try the two transform tracks alone.
+
+For the optional third track, search `effects_list` for `exposure`. Check availability, parameter ID and range. In this editor Exposure / Gamma uses `stops`. If needed call `effect_add` with the returned effect ID and `params` set to `{"stops":0}`. Confirm the returned index via `layer_info`. That addition is a separate edit outside the batch dry run. Substitute the real layer ID and index in this `keyframes_batch` request.
+
+```json
+{
+  "dryRun": true,
+  "tracks": [
+    {"layerId":"201","property":"scale","keys":[
+      {"frame":60,"value":1.07},
+      {"frame":79,"value":1.32,"easing":"cubicBezier 0 0.48 0.38 1"},
+      {"frame":95,"value":1.06,"easing":"cubicBezier 0.62 0 1 0.52"}
+    ]},
+    {"layerId":"201","property":"location","keys":[
+      {"frame":60,"value":[540,600]},
+      {"frame":79,"value":[540,666],"easing":"cubicBezier 0 0.48 0.38 1"},
+      {"frame":95,"value":[540,600],"easing":"cubicBezier 0.62 0 1 0.52"}
+    ]},
+    {"layerId":"201","effectIndex":0,"property":"stops","keys":[
+      {"frame":60,"value":0.25},
+      {"frame":67,"value":0,"easing":"cubicBezier 0.01 0.76 0.16 1"},
+      {"frame":88,"value":0},
+      {"frame":95,"value":0.16,"easing":"cubicBezier 0.84 0 0.99 0.24"}
+    ]}
+  ]
+}
+```
+
+Check the report, apply once with `dryRun` false and request `frame_preview` with `{"timesMs":[991,1008,1125,1158,1325,1475,1591,1608]}` when neighbouring footage exists. Check the seam, highlight detail, face position and exposed edges. The two location and scale segments share curves to coordinate reframing. If the head drifts, adjust the vertical position at 79 first.
+
+For a stronger recoil on a rightward strike, try horizontal offsets of −18, +9, −4 and 0 px at offsets 0, 3, 6 and 10 frames at 60 fps. Reverse for leftward motion. Add each offset to the underlying path sampled at that frame and combine all location keys into one track. Recheck the path after inserting keys, since splitting a Bézier segment changes its interpolation. Reduce the distance on close-ups. Avoid adding a second shake to footage that already recoils.
+
+### Build a graphic sequence
+
+**Panel travel.** For three horizontal panels and a fourth underneath the third, put their centres at (0.5W, 0.5H), (1.5W, 0.5H), (2.5W, 0.5H) and (2.5W, 1.5H). Here W and H are canvas dimensions. Use an existing unlocked parent if present. With no suitable parent, apply the same displacement to each independent top-level element in a batch. Leave any fixed background alone. Moving both a parent and its children by the full distance doubles the motion.
+
+For a 1920 × 1080 scene at 60 fps, use this example on an existing unrotated parent at unit scale and (960, 540). Allow at least 5 seconds. Keep all panels active while they cross the viewport. Use these short pauses for continuous travel and extend them when the viewer needs to read a label.
+
+```json
+{
+  "dryRun": true,
+  "tracks": [
+    {"layerId":"301","property":"location","keys":[
+      {"frame":60,"value":[960,540]},
+      {"frame":126,"value":[-960,540],"easing":"cubicBezier 0.67 0 0.43 1"},
+      {"frame":130,"value":[-960,540]},
+      {"frame":180,"value":[-2880,540],"easing":"cubicBezier 0.64 0 0.43 1"},
+      {"frame":184,"value":[-2880,540]},
+      {"frame":254,"value":[-2880,-540],"easing":"cubicBezier 0.65 0 0.44 1"}
+    ]}
+  ]
+}
+```
+
+**Type and line reveal.** Use separate text layers for the two words. Starting at each word's entrance, try scale [0.90,1.14], [1.08,0.87], [1,1] at offsets 0, 3, 8 frames at 60 fps. Keep the resting baseline aligned. Start the layer at the entrance or hide it before the first key. The first keyed value can otherwise appear early.
+
+For a left-anchored underline of width L starting at x, animate a centred rectangle's horizontal scale from 0.001 to 1 over 41 frames. At each endpoint place its centre at `x + L × scaleX / 2`. Give position and scale the same destination easing `cubicBezier 0.42 0 0.58 1`. With L = 600 and x = 180, the centre goes from 180.3 to 480. Check the left end at the midpoint. This assumes an unrotated rectangle with a centred pivot in the same coordinate space.
+
+**Split reveal.** A paired exit in the references travelled half a canvas in opposite directions over about 750 ms. For an original reveal, place two complementary panels over the incoming image. On a 1080 px canvas, start two 540 px wide opaque rectangles at x = 270 and 810. Animate to −270 and 1350 over 45 frames at 60 fps. Check the middle seam and the first fully uncovered frame. For image halves, verify complementary cropping or wipe controls first. Two full copies sliding apart can duplicate the face.
+
 ## Tool reference
 
 Use the connected server's `tools/list` as the authority for argument schemas. IDs are strings. A failed edit may arrive as `isError: true` with the reason in the text block. Read it before retrying.
@@ -129,6 +221,21 @@ Use the connected server's `tools/list` as the authority for argument schemas. I
 | Camera | `camera_add(fov,startMs,endMs,parentIds)`, `camera_move(layerId,move,startMs,durationMs)` |
 | Review | `playhead_set(atMs)`, `frame_preview(atMs)` or `frame_preview(timesMs)` with optional `width` and `height`, `history_step(projectId,action)` with `undo` or `redo` |
 | Delivery | `project_save`, `project_export(kind,shortSide,fps,quality,codec,container,name)` |
+
+## Diagnose and revise
+
+Compare the same sample times before and after an edit. Inspect the returned PNGs if the client can display images. With a text-only client, verify timing and key data and state that visual review is pending. A successful tool response only confirms execution. For rhythm and continuous motion, review playback with sound when available.
+
+| Symptom | First correction | Verify |
+| --- | --- | --- |
+| Hit feels late | Find the first visible contact. At normal speed, increasing the source in-point by the measured lateness advances the action. Recheck after a ramp. | Sample the frames immediately around the chosen accent. |
+| Every cut feels identical | Keep the strongest hit, remove the next accent treatment and extend the reaction. | Compare a full phrase at playback speed. |
+| Face jumps across the seam | Align one landmark in the outgoing and incoming compositions. Correct framing before adding blur. | Compare the last and first clear frames. |
+| Black edge appears during rotation | Reduce rotation or translation, then add only enough scale to cover the corner. | Check the largest tilt and the overshoot between keys. |
+| Bright or muddy impact | Lower exposure or remove the duplicate blur pass. Preserve the clean centre. | Compare highlight detail and line visibility with the untreated shot. |
+| Existing movement disappears | Inspect the target track and its parent. Merge still changes interpolation between neighbouring keys. | Compare samples outside the edited interval too. |
+
+Change one cause at a time. If a revision is worse, restore the previous values or undo only your own latest step. After two unsuccessful passes, identify the unresolved constraint before adding more effects. When the user approves a correction, keep a short note of the symptom, change and verified result for this project. Persist it across sessions only in an authorized project notes file. Keep private media and tokens out of shared guides.
 
 ## Final review
 
