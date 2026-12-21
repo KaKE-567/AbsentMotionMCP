@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from analyze_xml import analyze
 from evaluate_edit import evaluate
+from review_motion import review
 from generate_keyframes import PRESETS, ROOT, frame_ms, generate, load
 
 
@@ -57,6 +58,15 @@ class StudyTests(unittest.TestCase):
         keys = next(t["keys"] for t in generate("push-return",self.project,l,60)["tracks"] if t["property"]=="scale")
         self.assertEqual([keys[0]["frame"],keys[-1]["frame"]],[59,96])
         self.assertEqual(keys[-1]["value"], [1,1])
+
+    def test_motion(self):
+        still = [bytes(100)] * 6
+        moving = [bytes([i * 20]) * 100 for i in range(1, 7)]
+        self.assertEqual(review(still + moving)["lowChangeSeconds"], [[0, 1]])
+        self.assertEqual(review(moving + still)["lowChangeSeconds"], [[1.2, 2.2]])
+        self.assertEqual(review(moving)["lowChangeSeconds"], [])
+        with self.assertRaises(ValueError):
+            review([])
 
     def test_xml(self):
         with tempfile.TemporaryDirectory() as tmp:

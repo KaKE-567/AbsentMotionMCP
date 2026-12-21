@@ -6,7 +6,7 @@ description: >-
   effect stacks, keyframe generation and project review in AbsentMotion.
 license: Apache-2.0
 metadata:
-  version: "3.0.0"
+  version: "3.1.0"
 ---
 
 # Direct an edit in AbsentMotion
@@ -19,6 +19,8 @@ Use the connected editor for live changes. Python helpers run locally without a 
 4. Establish cuts and composition first. Recheck the project ID and layer timing after any trim, split, speed or transition change. Work on paused playback. Treat new effects, camera creation, trims and keyframe batches as separate edits.
 5. For coordinated animation use `keyframes_batch` with `dryRun` true. Check the returned tracks and warnings. Only when editing is requested, verify the target is unchanged and submit once with `dryRun` false. If a call times out, read state before retrying. Protect existing animation and hidden or locked layers.
 6. Re-read affected tracks. Compare before and after at the same frame centres and both sides of each cut. Check the focal point, highlights, exposed edges, readable hold time and audio sync. Revise one cause at a time. Save the approved edit with `project_save`. Export only when requested. State what you tested and what remains unseen.
+
+For open-ended creative requests like “make something cool”, read [Direct a short sequence](references/creative-direction.md) before creating layers. Pick one visual idea, give it a visible consequence halfway through and review the result before delivery. For an existing render, diagnose the weakest interval first.
 
 ## Choose what to read
 

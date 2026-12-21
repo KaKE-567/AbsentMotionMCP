@@ -1,5 +1,5 @@
 {
-  "SKILL.md": "0de4e756bebc31cc707868a3fae5e26810eea15cd3566bd9fb85dab25792d8e2",
+  "SKILL.md": "45df57473748ee28674c4258043ea53dbea92c985b15ff53230a9b999fbb5d49",
   "examples/analyzed-projects/README.md": "d30a3ce23ac1623622e0bdd987a24bae6215fe2144bd62cde95d54be023402fe",
   "examples/beats.json": "be6f573cb637543269cdbe9af077fbd89d8520bafab25171e2b8f7cb72c8a5c4",
   "examples/layer.json": "fb4e1d72c01715ce991ce03f6889aff73477341b56b6298922ffdc9747e1eccc",
@@ -11,6 +11,7 @@
   "presets/shakes.json": "f0aa918383e1dd33d379ef836bcd151ed36b21ad52fa7a8db65100b0d670ef2f",
   "references/anime-editing.md": "5c519632d5ccc2bfe6aba8943b46304e3590f34c0d185a1015d05c1c7a620114",
   "references/color-grading.md": "c292be81cefa72f1837f54ef673bce73dbec6c6200499f381b8457d863d6c956",
+  "references/creative-direction.md": "6c795841d5eba8b01ecf68d50fffb526078c2697d241cd81e79a85647e2d8618",
   "references/easing-graphs.md": "024c8e25e4c110caf7b18815c3a339908f7e2a8077117723f41b99842020afc2",
   "references/motion-graphics.md": "3bbbe65793f9c54a64e232254f05001078c3d95205a0a16f6917a70fab5a57a9",
   "references/scripts.md": "f5e7bd53514bdf7212a298c4972cb33f948cd6447740b4c357f1cf21d0107215",
@@ -22,5 +23,6 @@
   "scripts/analyze_xml.py": "cea0d391094ddfa5936f514826a8a98de52ce8a63ddb64383cf21c30d2e0148b",
   "scripts/evaluate_edit.py": "09fc8d6ce6ef3073f9d23f39f536ca18d0a9dc20065207bf08513b8fc82c69d7",
   "scripts/generate_keyframes.py": "52e6f772be39530a092c332110613211934ff32fbf74c29b0ff48754f152bc4e",
-  "scripts/selftest.py": "a28d467f9b54c0f38a1685ac7f3ed62461369242ce43ec5fea9ca47e43c7f33d"
+  "scripts/review_motion.py": "3ecebac5ea18435d623a5f3e4cdf1d16eb153f22fd4704651798edbe0dde7216",
+  "scripts/selftest.py": "787ca6fc0f8d5f97068865c6a01700f1bc0ce993645f343a3589a365b954bb62"
 }
