@@ -1,12 +1,19 @@
 # Camera blocking
 
-Before laying out a shot, say what becomes visible, what the eye follows, what passes in front and where the eye lands. If the move communicates nothing, lock the camera. Look at adjacent shots together. When two shots just enlarge or shrink a centred subject, restage the weaker shot. For a brief asking for camera variety, first block the whole sequence at fixed focal length and fixed camera Z.
+Before laying out a shot, say what becomes visible, what the eye follows, what stays visible and where the eye lands. If the move communicates nothing, lock the camera. Look at adjacent shots together. When two shots just enlarge or shrink a centred subject, restage the weaker shot. Compare a locked view, a cut and a motivated move at the same instant. Pick the simplest view that makes the action legible. Fixed Z is a property of the XY helper. Change distance, focal length or angle when it reveals a relationship that the flat view misses.
+
+## Check what travels
+
+Scrub a sequence with all decorative wipes disabled. If each move reveals another independent centred poster, rebuild the action before restoring the camera. Changing axis, easing or stripe colour cannot solve this. A connected world needs a landmark or subject the viewer can recognise during travel. A cut can skip uninteresting distance.
+
+For a tracking shot, choose a visible detail on the moving object. At pickup, peak speed and landing, check its screen position and the scenery moving behind it. Start the object moving before the camera catches up. Let the camera settle as the result appears. For an orbit, compare overlaps and side surfaces across views. An XY arc between panels will still read as a slide. For a push, decide which detail becomes newly visible. Keep the camera still when the viewer needs to compare states.
+
+Review consecutive frames through the fastest part at delivery fps where possible. Check for a vanishing subject, a blank middle, accidental text fragments or a one-frame jump. Compare the cut with the wipe removed. Keep foreground coverage only when the object belongs in the scene and improves the handoff. A passing graph report cannot judge continuity.
 
 ## Stage the world before moving
 
-- Build beyond the canvas. Arrange the next subject along the travel direction. Give backgrounds enough overscan at both endpoints and at the apex. Put an occluder closer to the lens than the hero, with a reference edge farther away. Check the actual active root camera, depth ordering and group boundaries. Keep world layers independent of the camera.
+- Build beyond the canvas. Arrange the next subject along the travel direction. Give backgrounds enough overscan at both endpoints and at the apex. For parallax, place a recognisable reference edge at a different depth from the hero. It can stay at the edge of frame. Check the actual active root camera, depth ordering and group boundaries. Keep world layers independent of the camera.
 - Plan screen direction. A rightward camera move sends static scenery left. To follow a moving subject, measure its projected centre at the start, middle and end and adjust travel so it stays in the intended part of frame. Leave room ahead. Do not assume a generic path tracks a layer.
-- For example, start beside a prompt cursor. Truck right as the cursor runs into a fork. Keep the cursor near the leading third. Let a near panel pass across the lens faster than the far grid. Cut under full coverage, keep the outgoing screen direction, then rise alongside the work lanes until their outputs meet. Brake before the headline. Hold still as the supplied mark resolves. Use the layout and timing of this edit rather than repeating this sequence on future briefs.
 
 ## Choose the move by purpose
 
