@@ -34,6 +34,31 @@ class CloudScopeTest {
     }
 
     @Test
+    fun fullControlFollowsProjectSwitchesAndStops() {
+        val access = CloudScope(false, false, fullControl = true)
+        access.requireAccess("projects_list", null)
+        access.requireAccess("project_create", null)
+        access.requireAccess("project_info", "first")
+        access.requireAccess("project_open", "first")
+        access.requireAccess("project_info", "gemini")
+        for (name in listOf("text_add", "frame_preview", "device_media_list", "layer_delete", "project_export")) {
+            access.requireAccess(name, "gemini")
+        }
+        assertThrows(JsonRpcError::class.java) { access.requireAccess("unregistered", null) }
+        access.stop()
+        for (tool in McpTools.all) {
+            assertFalse(access.allows(tool.name))
+            assertThrows(JsonRpcError::class.java) { access.requireAccess(tool.name, "gemini") }
+        }
+    }
+
+    @Test
+    fun fullControlIncludesEveryRegisteredTool() {
+        val access = CloudScope(false, false, fullControl = true)
+        for (tool in McpTools.all) assertTrue(access.allows(tool.name))
+    }
+
+    @Test
     fun projectLock() {
         val access = CloudScope(true, true)
         assertThrows(JsonRpcError::class.java) { access.requireAccess("text_add", "first") }

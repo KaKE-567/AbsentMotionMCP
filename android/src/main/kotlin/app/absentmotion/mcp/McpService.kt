@@ -56,7 +56,11 @@ class McpService : Service() {
             val notification = NotificationCompat.Builder(this, Channel)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(getString(R.string.mcp_server))
-                .setContentText(if (port == 0) getString(R.string.am_cloud_busy) else getString(R.string.mcp_status_running, port))
+                .setContentText(when {
+                    port != 0 -> getString(R.string.mcp_status_running, port)
+                    PhoneTunnel.current?.fullControl == true -> getString(R.string.am_cloud_full_active)
+                    else -> getString(R.string.am_cloud_busy)
+                })
                 .apply {
                     if (port == 0) addAction(R.drawable.ic_notification, getString(R.string.am_cloud_stop),
                         PendingIntent.getService(this@McpService, 1, Intent(this@McpService, McpService::class.java).setAction(StopCloud),
@@ -99,6 +103,7 @@ object McpKeepAlive {
         if (!java.io.File(context.applicationInfo.nativeLibraryDir, "libamcloud.so").isFile) return
         var edit by remember { mutableStateOf(false) }
         var preview by remember { mutableStateOf(false) }
+        var full by remember { mutableStateOf(false) }
         val tunnel = PhoneTunnel.current
         var copied by remember(tunnel) { mutableStateOf(false) }
         fun copy(value: String) {
@@ -117,25 +122,32 @@ object McpKeepAlive {
                 Text(stringResource(R.string.am_cloud_note), color = Am.HomeMid)
                 if (PhoneTunnel.message != 0) Text(stringResource(PhoneTunnel.message), color = Am.HomeMid)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(edit, { edit = it })
+                    Checkbox(full, { full = it })
+                    Text(stringResource(R.string.am_cloud_full), color = Am.Navy)
+                }
+                if (full) Text(stringResource(R.string.am_cloud_full_warning), color = Am.HomeMid)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(full || edit, { edit = it }, enabled = !full)
                     Text(stringResource(R.string.am_cloud_edit), color = Am.Navy)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(preview, { preview = it })
+                    Checkbox(full || preview, { preview = it }, enabled = !full)
                     Text(stringResource(R.string.am_cloud_preview), color = Am.Navy)
                 }
                 Button(onClick = {
                     val bridge = McpRuntime.currentBridge()
                     if (bridge == null) PhoneTunnel.message = R.string.am_cloud_error
-                    else if (PhoneTunnel.current == null) PhoneTunnel(context.applicationContext, edit, preview, bridge).begin()
+                    else if (PhoneTunnel.current == null) PhoneTunnel(context.applicationContext, edit, preview, full, bridge).begin()
+                    full = false
                     edit = false
                     preview = false
                 }) { Text(stringResource(R.string.am_cloud_start)) }
             } else {
+                if (tunnel.fullControl) Text(stringResource(R.string.am_cloud_full_active), color = Am.Navy)
                 Button(onClick = { PhoneTunnel.disconnect() }) { Text(stringResource(R.string.am_cloud_stop)) }
                 if (tunnel.hostname.isEmpty()) Text(stringResource(R.string.am_cloud_connecting), color = Am.HomeMid)
                 else {
-                    Text(stringResource(R.string.am_cloud_ready), color = Am.HomeMid)
+                    Text(stringResource(if (tunnel.fullControl) R.string.am_cloud_full_ready else R.string.am_cloud_ready), color = Am.HomeMid)
                     Text(tunnel.hostname, color = Am.Navy)
                     Button(onClick = { copy(tunnel.hostname) }) { Text(stringResource(R.string.am_cloud_host)) }
                     Button(onClick = { copy(tunnel.secret) }) { Text(stringResource(R.string.am_cloud_secret)) }
@@ -163,8 +175,8 @@ object McpKeepAlive {
     }
 }
 
-private class PhoneTunnel(val app: Context, edit: Boolean, preview: Boolean, bridge: McpBridge) {
-    private val permission = CloudScope(edit, preview)
+private class PhoneTunnel(val app: Context, edit: Boolean, preview: Boolean, val fullControl: Boolean, bridge: McpBridge) {
+    private val permission = CloudScope(edit, preview, fullControl)
     private val closed get() = !permission.active()
     val secret = McpServer.newToken() + McpServer.newToken()
     private val server = McpServer(0, secret, McpMethods(McpTools(bridge)), permission)

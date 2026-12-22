@@ -2,11 +2,27 @@
 
 ## Android Cloud Mode without Termux
 
-In the ARM64 test APK open Settings → Advanced → Cloud Mode. Leave local MCP off unless you also need LAN access. Choose editing and previews only if required. Tap Start Cloud Mode and wait for the hostname. The separate key belongs in a project network secret as described in step 2 under Connect the cloud session. Never share the key in chat. Cloudflare handles project responses and previews. Use a non-sensitive copy.
+In the ARM64 test APK open Settings → Advanced → Cloud Mode. Leave local MCP off unless you also need LAN access. Choose the level of access below. Tap Start Cloud Mode and wait for the hostname. The separate key belongs in a project network secret as described in step 2 under Connect the cloud session. Never share the key in chat. Cloudflare handles project responses and previews. Use a non-sensitive copy.
 
-Use the two copy buttons for the hostname and key. Copying the key replaces the clipboard contents. Open the intended project before asking the agent to call `project_info`. The first successful project selection pins access for this session. Changing projects requires stopping and restarting Cloud Mode. Use the remote commands below with the copied hostname. Skip all phone shell instructions. Stop from the notification or Cloud Mode screen, then delete the secret. Each start requires a new hostname and key. Keep AbsentMotion running. Cloud Mode has no session timer. The 75-second connection timeout only applies during startup. Stop the session after use, especially if the key was shared. Calls already dispatched may finish.
+- **Full Control** grants every registered MCP tool across projects for this session. This includes project creation and switching, available device media, previews, editing, saving, layer deletion, media removal and export. Anyone holding the hostname and key gets that access. Enable this only for a trusted agent. The option resets after starting and the notification identifies an active Full Control session.
+- **Single project** is the default. Leave Full Control off and enable individual editing and preview permissions as needed. The first project inspected with `project_info` is pinned until you stop the session.
+
+Use the two copy buttons for the hostname and key. Copying the key replaces the clipboard contents. In single-project mode open the intended project before asking the agent to call `project_info`. In Full Control use the switching instructions below. Use the remote commands below with the copied hostname. Skip all phone shell instructions. Stop from the notification or Cloud Mode screen, then delete the secret. Each start requires a new hostname and key. Keep AbsentMotion running. Cloud Mode has no session timer. The 75-second connection timeout only applies during startup. Stop the session after use, especially if the key was shared. Calls already dispatched may finish.
 
 The test build compiles cloudflared 2026.12.2 for Android using Go 1.27.5 and the NDK. The ARM64 compatDebug build needs -PamTest=true and ANDROID_NDK on Linux x86_64. The helper and notices are packaged in the APK. Quick Tunnels are experimental.
+
+### Switch projects in Full Control
+
+Use the same hostname and secret throughout the session. Refresh the tool list. Run these commands from the cloud checkout with HOST replaced by the hostname. Pick the requested project by its exact ID from the list. If the title matches several projects, resolve the ambiguity before opening one. Save pending edits before switching.
+
+```sh
+python3 examples/cloud.py remote HOST list
+python3 examples/cloud.py remote HOST projects_list
+python3 examples/cloud.py remote HOST project_open '{"id":"REPLACE_WITH_PROJECT_ID"}'
+python3 examples/cloud.py remote HOST project_info
+```
+
+Skip project_open if already on target. Confirm the returned ID before editing, then refresh layers_list and discard layer IDs from the previous project. If opening times out, check project_info again before attempting more changes. Manually switching projects on the phone also works. Avoid switching while the agent is writing.
 
 ## Alternative Termux bridge
 
@@ -36,7 +52,7 @@ Then run python3 examples/cloud.py remote HOST project_info
 Report the open project title and size. Stop on any error. Do not change anything or print credentials.
 ```
 
-For Cloud Mode edits, enable Allow edits and saving before starting. To add preview access, enable Allow frame previews. If already connected, stop and start a fresh session. For the alternative Termux bridge only, restart on the phone with `python "$HOME/am-cloud.py" phone --edit --preview` and configure the new host and temporary secret. Edit mode allows changing and saving whichever project is currently open. Preview mode allows sending rendered frames to the remote agent. Gallery browsing, project switching, layer deletion and export are excluded. Keep the working copy open for the whole session. Use `python3 examples/cloud.py remote HOST TOOL 'JSON_OBJECT'` for individual calls. For example, `python3 examples/cloud.py remote HOST layers_list '{}'`. Ask the agent to read skills/absentmotion-mcp/SKILL.md, use only listed tools and check the project ID before changes.
+Full Control includes edits and previews. For single-project Cloud Mode edits, enable Allow edits and saving before starting. To add preview access, enable Allow frame previews. If already connected, stop and start a fresh session. For the alternative Termux bridge only, restart on the phone with `python "$HOME/am-cloud.py" phone --edit --preview` and configure the new host and temporary secret. Edit mode allows changing and saving whichever project is currently open. Preview mode allows sending rendered frames to the remote agent. The Termux bridge and single-project mode exclude gallery browsing, remote project switching, layer deletion and export. Use `python3 examples/cloud.py remote HOST TOOL 'JSON_OBJECT'` for individual calls. For example, `python3 examples/cloud.py remote HOST layers_list '{}'`. Ask the agent to read skills/absentmotion-mcp/SKILL.md, use only listed tools and check the project ID before changes.
 
 ## Stop and diagnose
 
@@ -44,6 +60,6 @@ Tap Stop Cloud Mode from the app or notification. For the alternative bridge, pr
 
 - An initial local connection failure means the port, token or running editor needs checking.
 - Cloud HTTP 401 means the bridge did not receive its expected temporary bearer. Verify the exact host and project, then start a fresh run. Do not paste credentials into chat.
-- A cloud permission error or a missing tool requires checking your selected permissions. Run `project_info` first with the project open on the phone.
+- A cloud permission error or a missing tool requires checking your selected permissions. Check for `projects_list` in Full Control. In single-project mode run `project_info` first with the project open on the phone.
 - HTTP 400 can mean an excluded tool or changed local credentials. HTTP 502 can mean the phone app stopped. Recheck state before retrying a timed-out edit.
 - If Quick Tunnel or the cloud network is blocked, use [Remote Control](https://antigravity.google/docs/remote-control/) with a working local agy CLI via `agy --remote-control` and select that host in Devices. That runs tools locally. See [Remote Agents](https://antigravity.google/docs/remote-agents/) for environment settings.

@@ -1,6 +1,10 @@
 <resources>
     <string name="am_cloud_title">Cloud Mode</string>
-    <string name="am_cloud_note">Share one project through Cloudflare. No session timer. Stop Cloud Mode when finished. Cloudflare and your agent can process project data. Keep the temporary key private. Local MCP can stay off.</string>
+    <string name="am_cloud_note">Connect through Cloudflare. No session timer. Stop Cloud Mode when finished. Cloudflare and your agent can process project data. Keep the temporary key private. Local MCP can stay off.</string>
+    <string name="am_cloud_full">Full Control · all projects and tools</string>
+    <string name="am_cloud_full_warning">Anyone with the hostname and key can switch projects, edit and save them, access available media, delete layers, remove media and export. Includes previews. Stop to revoke access.</string>
+    <string name="am_cloud_full_active">Full Control active · all projects · tap Stop to disconnect</string>
+    <string name="am_cloud_full_ready">Connected. Use projects_list to find projects. Store the key only in your network secret.</string>
     <string name="am_cloud_edit">Allow edits and saving</string>
     <string name="am_cloud_preview">Allow frame previews</string>
     <string name="am_cloud_start">Start Cloud Mode</string>

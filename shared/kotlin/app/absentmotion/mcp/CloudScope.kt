@@ -1,6 +1,6 @@
 package app.absentmotion.mcp
 
-class CloudScope(edit: Boolean, preview: Boolean) {
+class CloudScope(edit: Boolean, preview: Boolean, private val fullControl: Boolean = false) {
     @Volatile private var stopped = false
 
     fun active(): Boolean = !stopped
@@ -10,7 +10,7 @@ class CloudScope(edit: Boolean, preview: Boolean) {
     }
 
     private var project: String? = null
-    private val allowed = buildSet {
+    private val allowed = if (fullControl) McpTools.all.map { it.name }.toSet() else buildSet {
         addAll(listOf("project_info", "layers_list", "layer_info", "shapes_list", "effects_list", "animations_list", "transitions_list"))
         if (preview) add("frame_preview")
         if (edit) addAll(listOf(
@@ -25,6 +25,7 @@ class CloudScope(edit: Boolean, preview: Boolean) {
 
     fun requireAccess(name: String, current: String?) {
         if (!allows(name)) throw JsonRpcError(-32601, "Cloud permission denied")
+        if (fullControl) return
         if (current.isNullOrBlank()) throw JsonRpcError(-32602, "Open the intended project on the phone")
         if (project == null && name == "project_info") project = current
         if (project == null) throw JsonRpcError(-32602, "Call project_info first")
