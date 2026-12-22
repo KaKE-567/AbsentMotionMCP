@@ -22,11 +22,12 @@ interface McpHost {
 
 class McpTools(private val bridge: McpBridge) {
 
-    fun descriptors(): JSONArray = JSONArray().apply {
-        for (tool in all) put(tool.descriptor())
+    fun descriptors(cloud: CloudScope? = null): JSONArray = JSONArray().apply {
+        for (tool in all) if (cloud == null || cloud.allows(tool.name)) put(tool.descriptor())
     }
 
-    suspend fun dispatch(name: String, args: JSONObject): JSONArray = withContext(Dispatchers.Main) {
+    suspend fun dispatch(name: String, args: JSONObject, cloud: CloudScope? = null): JSONArray = withContext(Dispatchers.Main) {
+        cloud?.requireAccess(name, bridge.host.editor?.projectId)
         val tool = all.firstOrNull { it.name == name } ?: throw JsonRpcError(-32602, "unknown tool $name")
         tool.checkRequired(args)
         tool.execute(bridge, args)

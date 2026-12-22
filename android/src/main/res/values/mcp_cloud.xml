@@ -1,0 +1,16 @@
+<resources>
+    <string name="am_cloud_title">Cloud Mode</string>
+    <string name="am_cloud_note">Share one project through Cloudflare for 30 minutes. Cloudflare and your agent can process project data. Keep the temporary key private. Local MCP can stay off.</string>
+    <string name="am_cloud_edit">Allow edits and saving</string>
+    <string name="am_cloud_preview">Allow frame previews</string>
+    <string name="am_cloud_start">Start Cloud Mode</string>
+    <string name="am_cloud_stop">Stop Cloud Mode</string>
+    <string name="am_cloud_connecting">Connecting to Cloudflare…</string>
+    <string name="am_cloud_host">Copy hostname</string>
+    <string name="am_cloud_secret">Copy temporary Bearer key</string>
+    <string name="am_cloud_copied">Copied</string>
+    <string name="am_cloud_ready">Connected for up to 30 minutes. Open the project before requesting project_info. Use the key only in your network secret.</string>
+    <string name="am_cloud_error">Tunnel unavailable. Check the network and retry with the ARM64 cloud build.</string>
+    <string name="am_cloud_expired">Cloud session ended</string>
+    <string name="am_cloud_busy">Cloud Mode active · tap Stop to disconnect</string>
+</resources>

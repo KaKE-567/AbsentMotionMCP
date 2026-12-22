@@ -251,3 +251,44 @@ if (testModels != null) {
     }
     tasks.named("preBuild") { dependsOn(copyTestModels) }
 }
+
+abstract class BuildCloud : DefaultTask() {
+    @get:javax.inject.Inject
+    abstract val execOps: org.gradle.process.ExecOperations
+
+    @get:InputFile
+    abstract val script: RegularFileProperty
+
+    @get:Input
+    abstract val ndkPath: Property<String>
+
+    @get:OutputDirectory
+    abstract val binaries: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val notices: DirectoryProperty
+
+    @TaskAction
+    fun compileTunnel() {
+        val dest = binaries.get().asFile.parentFile
+        dest.deleteRecursively()
+        execOps.exec {
+            commandLine("bash", script.get().asFile.absolutePath, dest.absolutePath, ndkPath.get())
+        }
+    }
+}
+
+if (testCopy && appAbi == "arm64-v8a" && providers.environmentVariable("ANDROID_NDK").isPresent) {
+    val tunnel = tasks.register<BuildCloud>("buildCloudTunnel") {
+        script.set(layout.projectDirectory.file("build-cloud.sh"))
+        ndkPath.set(providers.environmentVariable("ANDROID_NDK"))
+        binaries.set(layout.buildDirectory.dir("generated/amTunnel/jni"))
+        notices.set(layout.buildDirectory.dir("generated/amTunnel/assets"))
+    }
+    androidComponents.onVariants { variant ->
+        if (variant.name == "compatDebug") {
+            variant.sources.jniLibs?.addGeneratedSourceDirectory(tunnel, BuildCloud::binaries)
+            variant.sources.assets?.addGeneratedSourceDirectory(tunnel, BuildCloud::notices)
+        }
+    }
+}

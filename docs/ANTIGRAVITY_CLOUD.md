@@ -1,5 +1,15 @@
 # Antigravity Remote to AbsentMotion on Android
 
+## Android Cloud Mode without Termux
+
+In the ARM64 test APK open Settings → Advanced → Cloud Mode. Leave local MCP off unless you also need LAN access. Choose editing and previews only if required. Tap Start Cloud Mode and wait for the hostname. The separate key belongs in a project network secret as described in step 2 under Connect the cloud session. Never share the key in chat. Cloudflare handles project responses and previews. Use a non-sensitive copy.
+
+Open the intended project before asking the agent to call project_info. The first successful project selection pins access for this session. Changing projects requires stopping and restarting Cloud Mode. Use the remote commands below with the copied hostname. Skip all phone shell instructions. Stop from the notification or Cloud Mode screen, then delete the secret. Each start requires a new hostname and key. Keep AbsentMotion running. New requests expire after 30 minutes. Calls already dispatched may finish.
+
+The test build compiles cloudflared 2026.12.2 for Android using Go 1.27.5 and the NDK. The ARM64 compatDebug build needs -PamTest=true and ANDROID_NDK on Linux x86_64. The helper and notices are packaged in the APK. Quick Tunnels are experimental.
+
+## Alternative Termux bridge
+
 This experimental Termux helper lets a Google-hosted agent call MCP over HTTPS using Python shell commands. It does not add a native Marketplace plugin. It requires Python in the remote environment, outbound HTTPS to the temporary host and access to Antigravity network secrets.
 
 ## Prepare the phone

@@ -26,20 +26,24 @@ class McpServer(
     private val port: Int,
     private val token: String,
     private val methods: McpMethods,
+    private val cloud: CloudScope? = null,
 ) {
     private var socket: ServerSocket? = null
     @Volatile private var running = false
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    internal val actualPort get() = socket?.localPort ?: 0
+
     fun start(): Boolean = try {
-        val server = ServerSocket(port, 16, InetAddress.getByName("0.0.0.0"))
+        val server = ServerSocket(port, 16, InetAddress.getByName(if (cloud == null) "0.0.0.0" else "127.0.0.1"))
         socket = server
         running = true
         scope.launch {
             while (running) {
                 try {
                     val client = server.accept()
-                    scope.launch { serve(client) }
+                    if (cloud == null) scope.launch { serve(client) }
+                    else serve(client)
                 } catch (e: SocketException) {
                     if (running) Log.w(TAG, "accept failed", e)
                     break
@@ -68,7 +72,7 @@ class McpServer(
 
     private fun serve(client: Socket) {
         try {
-            client.soTimeout = READ_TIMEOUT_MS
+            client.soTimeout = if (cloud == null) READ_TIMEOUT_MS else 10000
             val input = BufferedInputStream(client.inputStream)
             val out = client.outputStream
             val request = readRequest(input) ?: return
@@ -114,6 +118,7 @@ class McpServer(
         if (query.isNotEmpty()) headers["x-query"] = query
         val chunked = headers["transfer-encoding"]?.lowercase()?.contains("chunked") == true
         val length = headers["content-length"]?.toLongOrNull() ?: 0L
+        if (length < 0 || (cloud != null && (chunked || length > 1048576))) return null
         if (!chunked && length > MAX_BODY) return Request(method, path, headers, ByteArray(0))
         val body = if (chunked) readChunked(input) else readExactly(input, length.toInt())
         return Request(method, path, headers, body ?: ByteArray(0))
@@ -156,6 +161,14 @@ class McpServer(
     }
 
     private fun route(request: Request): Response {
+        if (cloud != null) {
+            if (!running || !cloud.active() || request.method != "POST" || request.path != "/mcp" ||
+                "origin" in request.headers || "x-query" in request.headers ||
+                !constantTimeEquals(request.headers["authorization"].orEmpty(), "Bearer $token")
+            ) return Response(401, "Unauthorized", "application/json", error(null, -32001, "unauthorized").toByteArray())
+            val raw = request.body.toString(Charsets.UTF_8).trim()
+            if (!raw.startsWith("{")) return Response(400, "Bad Request", "application/json", error(null, -32600, "single calls only").toByteArray())
+        }
         if (request.method == "OPTIONS") {
             return Response(204, "No Content", "text/plain", ByteArray(0), cors())
         }
@@ -218,7 +231,7 @@ class McpServer(
             "ping" -> result(id, JSONObject())
             "initialize" -> result(id, initialize(request))
             "notifications/initialized", "notifications/cancelled" -> null
-            "tools/list" -> result(id, JSONObject().put("tools", methods.tools.descriptors()))
+            "tools/list" -> result(id, JSONObject().put("tools", methods.tools.descriptors(cloud)))
             "tools/call" -> {
                 val params = request.optJSONObject("params") ?: JSONObject()
                 result(id, call(params))
@@ -252,7 +265,7 @@ class McpServer(
             ?: throw JsonRpcError(-32602, "arguments must be an object") else JSONObject()
         val started = System.nanoTime()
         return try {
-            val content = runBlocking { methods.tools.dispatch(name, args) }
+            val content = runBlocking { methods.tools.dispatch(name, args, cloud) }
             Log.i(TAG, "$name ok in ${(System.nanoTime() - started) / 1_000_000} ms")
             JSONObject()
                 .put("content", content)
@@ -297,7 +310,7 @@ class McpServer(
         if (!headOnly && response.body.isNotEmpty()) out.write(response.body)
     }
 
-    private fun cors(): Map<String, String> = mapOf(
+    private fun cors(): Map<String, String> = if (cloud != null) emptyMap() else mapOf(
         "Access-Control-Allow-Origin" to "*",
         "Access-Control-Allow-Headers" to "Authorization, Content-Type, X-MCP-Token",
         "Access-Control-Allow-Methods" to "POST, GET, OPTIONS",

@@ -42,6 +42,7 @@ internal fun McpSettingsRows(settings: AppSettings) {
         Divider(10.dp)
         ActionRow(stringResource(R.string.mcp_connection), stringResource(R.string.mcp_connection_short), chevron = true) { show = true }
     }
+    app.absentmotion.mcp.McpKeepAlive.CloudControls()
     if (show) McpConnectionDialog(settings) { show = false; McpRuntime.apply(settings) }
 }
 

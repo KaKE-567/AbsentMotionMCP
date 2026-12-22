@@ -1,6 +1,6 @@
 # AbsentMotion MCP on Android and desktop
 
-For Google-hosted Antigravity sessions see the [experimental Termux cloud bridge](ANTIGRAVITY_CLOUD.md).
+For Google-hosted Antigravity sessions see the [Android Cloud Mode and optional Termux bridge](ANTIGRAVITY_CLOUD.md).
 
 This branch adds remote editing to AbsentMotion. It edits the project in the running app. The APK contains the editor and MCP server. Your AI client supplies the model and decides which edits to make.
 

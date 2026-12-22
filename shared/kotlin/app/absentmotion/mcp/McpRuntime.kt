@@ -22,8 +22,11 @@ object McpRuntime {
     var toolCount by globalState { mutableStateOf(0) }
         private set
 
+    internal fun currentBridge(): McpBridge? = bridge
+
     fun attach(context: app.absentmotion.platform.Context, store: ProjectStore, settings: AppSettings, host: McpHost) {
         if (this.host === host && this.bridge != null) return
+        if (this.host != null) stop()
         this.host = host
         this.bridge = McpBridge(context, store, settings, host)
         if (settings.mcpEnabled) start(settings)
