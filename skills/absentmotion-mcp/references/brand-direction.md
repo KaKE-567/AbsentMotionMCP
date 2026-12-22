@@ -24,7 +24,7 @@ Omit --previous if there is no prior plan. Fix issues before building. The check
 
 ## Real assets and dimensional motion
 
-Check tools/list. Search device_media_list narrowly for authorized artwork or audio. Verify with a preview. Use media_import with a readable device URI. A cloud VM filename or web link alone cannot place an image on Android. Check existing usable model layers and the live schema before promising a mesh. Never substitute a generic star for an official logo. If unavailable, leave a clearly labelled replaceable slot, finish independent shots and disclose the missing asset. Keep user originals intact.
+Check tools/list. Search device_media_list narrowly for authorized artwork or audio. Verify with a preview. Use media_import with a readable device URI. A cloud VM filename or web link alone cannot place an image on Android. Check existing usable model layers and the live schema before promising a mesh. Never substitute a generic star for an official logo. If unavailable, use a finished typographic lockup and disclose the missing mark in chat. Keep replacement instructions outside the visible composition. Keep user originals intact.
 
 For a genuine model, inspect its silhouette, material and lighting in the available renderer before animating. For a transparent brand image, preserve its shape and colour. If brand guidance permits, use a shallow tilt under perspective with a separate soft cast shadow on a neutral receiver. Shift the shadow as the mark lifts. Finish straight on, at original aspect ratio. Describe this as a dimensional image treatment. If the logo must stay flat, animate the surface behind it instead.
 

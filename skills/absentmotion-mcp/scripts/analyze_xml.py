@@ -29,7 +29,7 @@ def vector(s):
         return None
 
 
-def analyze(path, detail=False):
+def read_scene(path):
     with Path(path).open("rb") as src:
         data = src.read(32 * 1024 * 1024 + 1)
     if len(data) > 32 * 1024 * 1024 or b"\x00" in data or re.search(b"<!DOCTYPE|<!ENTITY", data, re.I):
@@ -37,6 +37,11 @@ def analyze(path, detail=False):
     root = ET.fromstring(data.decode("utf-8-sig"))
     if root.tag != "scene":
         raise ValueError("expected a scene root")
+    return root
+
+
+def analyze(path, detail=False):
+    root = read_scene(path)
     kinds, effects, curves, props = (Counter() for _ in range(4))
     summary = dict(width=int(root.get("width")), height=int(root.get("height")),
                    fps=int(root.get("fps")), durationMs=int(root.get("totalTime", 0)),

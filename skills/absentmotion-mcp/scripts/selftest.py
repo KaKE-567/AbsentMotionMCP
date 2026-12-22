@@ -140,7 +140,7 @@ class StudyTests(unittest.TestCase):
         from check_campaign import check
         p = load(ROOT/"examples/campaign.json")
         self.assertFalse(check(p)["issues"])
-        self.assertIn("reserve a placeholder and report missing mark",check(p)["review"])
+        self.assertIn("use a text-only fallback and report missing mark",check(p)["review"])
         self.assertEqual(sum("reuse prior" in v for v in check(p,p)["review"]),4)
         p["shots"][1].update(scope="",source="local",comparator="",startMs=500)
         self.assertEqual(len(check(p)["issues"]),4)
@@ -174,6 +174,36 @@ class StudyTests(unittest.TestCase):
                 build("mark",self.project,[dict(l,**changes)],60,90)
         with self.assertRaises(ValueError):
             build("parallel",self.project,[l,l],60,90)
+
+    def test_delivery(self):
+        from delivery import inspect, scan
+        layers=[dict(kind="text",text="LOGO  SLOT"),dict(kind="shape",label="placeholder art")]
+        self.assertEqual(len(inspect(layers)["issues"]),1)
+        self.assertEqual(len(inspect(layers)["review"]),1)
+        layers[0]["hidden"]=True
+        self.assertFalse(inspect(layers)["issues"])
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"scene.xml"
+            path.write_text('<scene><text startTime="0"><content>Replace with secret</content></text></scene>')
+            report=scan(str(path))
+            self.assertTrue(report["issues"])
+            self.assertNotIn("secret",json.dumps(report))
+
+    def test_progress(self):
+        from brand_motion import build
+        for fps in (24,30,60,120):
+            p=dict(self.project,fps=fps,durationMs=5000)
+            bars=[dict(self.layer,id=str(i+1),startMs=0,endMs=4999,opacity=1,sampleMs=0,
+                       shape=".roundrect",size=dict(width=350),pivot=[0,0,0]) for i in range(5)]
+            plan=build("progress",p,bars,0,fps)
+            self.assertFalse(evaluate(p,bars,plan)["issues"])
+            for loc,scale in zip(plan["tracks"][::3],plan["tracks"][1::3]):
+                for a,b in zip(loc["keys"],scale["keys"]):
+                    self.assertEqual(a["frame"],b["frame"])
+                    self.assertAlmostEqual(a["value"][0]-175*b["value"][0],bars[0]["x"]-175)
+            bars[0]["pivot"]=[12,0,0]
+            with self.assertRaises(ValueError):
+                build("progress",p,bars,0,fps)
 
     def test_motion(self):
         still = [bytes(100)] * 6

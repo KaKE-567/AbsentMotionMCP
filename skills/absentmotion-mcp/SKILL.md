@@ -6,14 +6,14 @@ description: >-
   effect stacks, keyframe generation and project review in AbsentMotion.
 license: Apache-2.0
 metadata:
-  version: "5.0.0"
+  version: "6.0.0"
 ---
 
 # Direct an edit in AbsentMotion
 
 Use the connected editor for live changes. Python helpers run locally without a token and only print JSON. Paths below are relative to this directory. [Setup and connection](https://github.com/KaKE-567/AbsentMotionMCP/blob/mcp-server/docs/MCP_SETUP.md).
 
-For a **product ad, brand launch or promotional edit**, first read [Brand direction](references/brand-direction.md). Verify the product claims and artwork, compare against prior edits, and run the campaign check before building. Use product demonstrations and original art direction. Never silently substitute a generic logo. Follow the production guide next.
+For a **product ad, brand launch or promotional edit**, first read [Brand direction](references/brand-direction.md). Verify the product claims and artwork, compare against prior edits, and run the campaign check before building. Use product demonstrations and original art direction. Never silently substitute a generic logo. Follow the production guide next. Apply [delivery checks](references/delivery.md) before exporting. Keep all asset requests and production notes out of visible copy.
 
 For **motion graphics, brand films, title sequences and promotional reels**, always open [Build and revise a promo](references/promo.md) before the first edit. Apply it even with a detailed storyboard. Check the brief against the actual canvas before placing layers. Build the hardest transition first, inspect it, then carry its visual idea through the sequence. Use the local audit and choreography helpers when applicable. For any text under camera motion, run the [title framing check](references/promo.md#6-check-type-through-the-camera-move) on rendered previews before delivery. Keep the project editable. Give the user evidence from the weakest shot and its revision.
 

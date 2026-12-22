@@ -20,7 +20,7 @@ def check(plan, previous=None):
     if plan.get("mark") not in ("device-image","existing-model","user-supplied","pending","none-requested"):
         issues.append("identify mark availability")
     if plan.get("mark")=="pending":
-        review.append("reserve a placeholder and report missing mark")
+        review.append("use a text-only fallback and report missing mark")
     if not clean(plan.get("sound")):
         issues.append("record sound plan or intentional silence")
     cursor=0

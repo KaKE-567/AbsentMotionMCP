@@ -14,7 +14,7 @@ def build(mode, project, layers, start, end):
     w,h = project["width"],project["height"]
     require(w>0 and h>0 and frame_ms(end,fps)<=project["durationMs"], "check size and duration")
     logo = mode == "mark"
-    require((logo and len(layers)==1) or (mode=="parallel" and 2<=len(layers)<=5),
+    require((logo and len(layers)==1) or (mode in ("parallel","progress") and 2<=len(layers)<=5),
             "supply one imported mark or 2 to 5 independent task layers")
     tracks = []
     for i,l in enumerate(layers):
@@ -35,7 +35,20 @@ def build(mode, project, layers, start, end):
             tracks.append(dict(layerId=str(l["id"]),property=prop,mode="merge",keys=keys))
         out = "cubicBezier 0.18 0.8 0.24 1"
         soft = "cubicBezier 0.42 0 0.58 1"
-        if logo:
+        if mode=="progress":
+            require(l["kind"]=="shape" and l.get("shape") in (".rect",".roundrect")
+                    and not l.get("mediaUri") and not any(l.get("pivot",[])),
+                    "use centred plain rectangles with default pivots")
+            width = l["size"]["width"]*sx
+            require(width>0,"check bar width")
+            # Match the hold of the corresponding parallel card. Preserve its left edge.
+            t = .035*i
+            a,b = .30+t,.68+t
+            add("location",[(a,[x-.495*width,y,z],"linear"),(b,[x,y,z],soft)])
+            add("scale",[(a,[.01*sx,sy],"linear"),(b,[sx,sy],soft)])
+            add("opacity",[(a-.05,0,"linear"),(a,l["opacity"],out),
+                           (b,l["opacity"],"linear"),(b+.05,0,soft)])
+        elif logo:
             add("tilt",[(0,[12,-32],"linear"),(.54,[-2,4],out),(.78,[0,0],soft)])
             add("location",[(0,[x-.09*w,y+.06*h,z+.17*min(w,h)],"linear"),
                             (.54,[x+.008*w,y,z-.018*min(w,h)],out),(.78,[x,y,z],soft)])
@@ -56,7 +69,7 @@ def build(mode, project, layers, start, end):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("mode",choices=["mark","parallel"])
+    p.add_argument("mode",choices=["mark","parallel","progress"])
     p.add_argument("project")
     p.add_argument("layers",nargs="+")
     p.add_argument("--start",type=int,required=True)
