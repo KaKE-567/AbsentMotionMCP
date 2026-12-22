@@ -24,7 +24,7 @@ Omit --previous if there is no prior plan. Fix issues before building. The check
 
 ## Real assets and dimensional motion
 
-Check tools/list. Search device_media_list narrowly for authorized artwork or audio. Verify with a preview. Use media_import with a readable device URI. A cloud VM filename or web link alone cannot place an image on Android. Check existing usable model layers and the live schema before promising a mesh. Never substitute a generic star for an official logo. If unavailable, use a finished typographic lockup and disclose the missing mark in chat. Keep replacement instructions outside the visible composition. Keep user originals intact.
+Check tools/list. Search device_media_list narrowly for authorized artwork or audio. Verify with a preview. Use media_import with a readable device URI. A cloud VM filename or web link alone cannot place an image on Android. Check existing usable model layers and the live schema before promising a mesh. Never substitute a generic star for an official logo. If required artwork is inaccessible, follow the asset handoff in creative-research.md. A type-only draft cannot fulfill a supplied-logo brief. Keep replacement instructions outside the visible composition. Keep user originals intact.
 
 For a genuine model, inspect its silhouette, material and lighting in the available renderer before animating. For a transparent brand image, preserve its shape and colour. If brand guidance permits, use a shallow tilt under perspective with a separate soft cast shadow on a neutral receiver. Shift the shadow as the mark lifts. Finish straight on, at original aspect ratio. Describe this as a dimensional image treatment. If the logo must stay flat, animate the surface behind it instead.
 
@@ -40,6 +40,6 @@ Validate each batch with its own layers. Read back the project and targets befor
 
 ## Sound and final review
 
-Map an audio cue to cause and effect. Try a dry click at input, staggered taps during parallel work, a brief pause and a resolving tone at the merge. Use allowed audio and inspect source trims. Confirm audible sync in playback when available. If there is no usable source, deliver the silent visual draft with a cue list and disclose it. Never claim audio was mixed from a timing plan.
+Map an audio cue to cause and effect. Try a dry click at input, staggered taps during parallel work, a brief pause and a resolving tone at the merge. Use allowed audio and inspect source trims. Confirm audible sync in playback when available. Source or synthesize audio per creative-research.md unless silence is requested. If import is blocked, supply the audio separately and mark the visuals as a draft. Never claim audio was mixed from a timing plan.
 
 After the promo review, check the copy against the sources once more. Check every qualifier, logo, spelling, first frame, loop and export metadata. Describe the changed shot and remaining limitations. Never claim official sponsorship of a concept film.

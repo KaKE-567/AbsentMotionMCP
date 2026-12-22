@@ -6,6 +6,7 @@ Build a readable still composition at the hold frame first. Choose a primary lin
 
 - Shapes use full pixel dimensions. The centre of a 1080 × 1920 composition is `[540,960]`.
 - Text size uses project units. The renderer sets the font size to three times `size`. A value of 32 gives a 96 px font before scaling, with visible height depending on the face. `wrapWidth` is in pixels. Check where lines break, especially with long words.
+- Set font explicitly on each text layer. The default is heavy Roboto. Test against a default control in frame_preview as described in [Creative research](creative-research.md). The examples below are syntax examples, never a shortlist for a new campaign.
 - Examples of bundled fonts are `googlefonts?name=Anton&weight=400`, `googlefonts?name=Inter&weight=700`, `googlefonts?name=Space Mono&weight=700` and `googlefonts?name=Roboto&weight=900`. Use a face that contains the requested script. Check the actual rendered glyphs.
 - The [Termux demo](https://github.com/KaKE-567/AbsentMotionMCP/blob/mcp-server/examples/mcp_motion.py) animates two lines of type, a falling dot and delayed accents in one batch. It creates a new project only with `--demo`.
 

@@ -10,6 +10,22 @@ from generate_keyframes import PRESETS, ROOT, frame_ms, generate, load
 
 
 class StudyTests(unittest.TestCase):
+    def test_sound_cues(self):
+        import wave
+        from sound_cues import render, RATE, VOICES
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "mix.wav"
+            plan = dict(fps=60, frames=12, cues=[[3, v, 440, .25] for v in VOICES])
+            render(plan, path)
+            with wave.open(str(path)) as w:
+                self.assertEqual(w.getnframes(), RATE // 5)
+                self.assertFalse(any(w.readframes(RATE // 20)))
+                self.assertTrue(any(w.readframes(RATE)))
+            with self.assertRaises(FileExistsError):
+                render(plan, path)
+            with self.assertRaises(ValueError):
+                render(dict(plan, frames=3), path)
+
     def setUp(self):
         self.project = load(ROOT / "examples/project.json")
         self.layer = load(ROOT / "examples/layer.json")

@@ -6,12 +6,14 @@ description: >-
   effect stacks, keyframe generation and project review in AbsentMotion.
 license: Apache-2.0
 metadata:
-  version: "6.1.0"
+  version: "6.2.0"
 ---
 
 # Direct an edit in AbsentMotion
 
-Use the connected editor for live changes. Python helpers run locally without a token and only print JSON. Paths below are relative to this directory. [Setup and connection](https://github.com/KaKE-567/AbsentMotionMCP/blob/mcp-server/docs/MCP_SETUP.md).
+Use the connected editor for live changes. Python helpers run locally without a token. The sound helper writes a WAV to a new file. Paths below are relative to this directory. [Setup and connection](https://github.com/KaKE-567/AbsentMotionMCP/blob/mcp-server/docs/MCP_SETUP.md).
+
+For creative briefs, first follow [Creative research and sourcing](references/creative-research.md). Independently research visual ideas, typography and sound. Test required artwork, fonts and audio in the editor before building around them. A requested asset missing from the render means the edit is still a draft.
 
 For a **product ad, brand launch or promotional edit**, first read [Brand direction](references/brand-direction.md). Verify the product claims and artwork, compare against prior edits, and run the campaign check before building. Use product demonstrations and original art direction. Never silently substitute a generic logo. Follow the production guide next. Apply [delivery checks](references/delivery.md) before exporting. Keep all asset requests and production notes out of visible copy.
 
