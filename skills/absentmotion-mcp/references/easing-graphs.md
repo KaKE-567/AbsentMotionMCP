@@ -47,3 +47,20 @@ Use `frame_preview` with `{"timesMs":[816,950,983,1016,1083,1216,1450,1516]}` to
 A cubic Bézier maps elapsed time on the horizontal axis to progress on the vertical axis. At ordinary nonzero handle distances, the opening slope is y1/x1 and the closing slope is (1−y2)/(1−x2). A horizontal final handle lands softly. To carry velocity through a cut, compare screen distance per frame on either side. Equal handles alone do not ensure equal speed if distance or duration changes.
 
 For a crisp push that softens early, try `cubicBezier 0 0.48 0.38 1`. Pair it with `cubicBezier 0.62 0 1 0.52` on the return. If the first frame leaps too far, move the first x handle right. Preserve hold keys with identical values. When joining an existing curve, inspect the neighbouring segments before and after the edit.
+
+## Check motion between keys
+
+Use the graph tools before applying a batch. Inspect actual rendered movement after readback. For XML, supply the full local file. For live plans, supply keyframes_batch JSON with frame keys. Run from the installed folder.
+
+```sh
+python3 scripts/review_graphs.py "$work/plan.json"
+python3 scripts/review_graphs.py "$work/project.xml"
+python3 scripts/motion_curves.py --frames 0 12 36 48 --values 0 10 16 16
+```
+
+The last command prints a scalar key array. It fits monotone cubic segments, matching velocity through intermediate values while stopping on holds and reversals. Use on a fresh scalar property such as rotation. Keep one common transform curve on a vector track. Never replace existing animation with this output blindly. For a constant-rate comparison use linear on both the position and scale of each growing bar. Keep matching times and shape pivots. When the left edge must stay fixed, set centre X to left plus half the current width. Check the midpoint as well as both endpoints.
+
+- For a continuous camera move, distinguish passing through a waypoint from deliberately landing. A horizontal tangent on every waypoint makes the lens repeatedly brake. Choose fewer control poses. At a direction reversal arrive and leave at zero speed unless contact motivates a cut.
+- Give title entrances enough time to read the approach. The new generators choose handles by frame count, separate fades from travel and keep linked card movements in sync. For an intentional impact, preserve the sharp step and inspect the frame either side. Avoid adding a bounce to every property.
+- The reviewer inverts cubic time before evaluating progress. It flags segments lasting at least six frames when the first or last frame interval covers over 30% of the value change. It estimates fractions from the segment boundary, not exact rendered screen positions. A short fade can exceed the threshold by design. XML layer numbers are one-based root child positions. Frame plans report target IDs. Review notices are hints, never a quality score.
+- XML mode also samples possible local left-edge drift on simple two-key rectangles with coincident time ranges and no explicit pivot. It cannot evaluate camera projection, parent transforms, curves inside groups or native bounce/elastic interpolation. A clean report still requires previewing the fastest part of each move and watching the export at normal speed when available.

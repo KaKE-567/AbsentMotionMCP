@@ -3,6 +3,7 @@ import argparse
 import json
 from generate_keyframes import load, require, frame_ms
 from evaluate_edit import evaluate
+from motion_curves import curve
 
 
 def build(mode, project, layers, start, end):
@@ -32,6 +33,12 @@ def build(mode, project, layers, start, end):
         require(min(sx,sy)>0, "check base scale")
         def add(prop, rows):
             keys = [dict(frame=start+round(t*(end-start)),value=v,easing=e) for t,v,e in rows]
+            for prev,key in zip(keys,keys[1:]):
+                dt=key["frame"]-prev["frame"]
+                if prop=="opacity" and prev["value"]!=key["value"]:
+                    key["easing"]=curve("fade",dt)
+                elif key["easing"]==out:
+                    key["easing"]=curve("enter",dt)
             tracks.append(dict(layerId=str(l["id"]),property=prop,mode="merge",keys=keys))
         out = "cubicBezier 0.18 0.8 0.24 1"
         soft = "cubicBezier 0.42 0 0.58 1"

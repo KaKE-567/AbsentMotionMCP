@@ -205,6 +205,39 @@ class StudyTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build("progress",p,bars,0,fps)
 
+    def test_through(self):
+        from motion_curves import through
+        from review_graphs import progress
+        keys=through([0,12,36,48,60],[0,10,16,16,-4])
+        self.assertEqual(keys[3]["easing"],"linear")
+        left,right=keys[1]["easing"],keys[2]["easing"]
+        a=(1-progress(left,.9999))*10/.0012
+        b=progress(right,.0001)*6/.0024
+        self.assertGreater(a,0)
+        self.assertAlmostEqual(a,b,delta=.001)
+        for k in keys:
+            samples=[progress(k["easing"],u/100) for u in range(101)]
+            self.assertEqual(samples,sorted(samples))
+        with self.assertRaises(ValueError):
+            through([0,0],[1,2])
+
+    def test_graph_review(self):
+        from review_graphs import anchor, measure, progress
+        from motion_curves import curve
+        flags=[]
+        a=[(0,[0],None),(96,[420],"cubicBezier 0.16 1 0.3 1")]
+        b=[(0,[0],None),(96,[1],"cubicBezier 0.32 0.1 0.55 1")]
+        anchor(a,b,420,1,flags)
+        self.assertGreater(flags[0]["localUnits"],240)
+        b[1]=(96,[1],a[1][2])
+        anchor(a,b,420,1,flags)
+        self.assertEqual(len(flags),1)
+        measure([(0,[0],None),(12,[1],"cubicBezier 0.55 0 1 0.35")],"scale",1,flags)
+        self.assertEqual(flags[-1]["review"],"large closing step")
+        for n in (6,12,24,60):
+            self.assertAlmostEqual(progress(curve("enter",n),.25),1-progress(curve("exit",n),.75))
+        self.assertAlmostEqual(progress("cubicBezier 0.1 0.1 0.7 0.7",.3),.3)
+
     def test_motion(self):
         still = [bytes(100)] * 6
         moving = [bytes([i * 20]) * 100 for i in range(1, 7)]

@@ -1,5 +1,5 @@
 {
-  "SKILL.md": "6a5e22642dc1819bfd0e6364760ecd99c0c31d6ceedbe39b4a53eb6832e24ae5",
+  "SKILL.md": "b1279fc0b7c95b5abcadbc37908570fc07a6ee5baed5425a7a92652e8c340072",
   "examples/analyzed-projects/README.md": "d30a3ce23ac1623622e0bdd987a24bae6215fe2144bd62cde95d54be023402fe",
   "examples/analyzed-projects/launch-study.md": "e5f9b1b608b297e00ea224537b394e9830530cab3dbd3f840613c94a9c46282f",
   "examples/beats.json": "be6f573cb637543269cdbe9af077fbd89d8520bafab25171e2b8f7cb72c8a5c4",
@@ -16,7 +16,7 @@
   "references/color-grading.md": "c292be81cefa72f1837f54ef673bce73dbec6c6200499f381b8457d863d6c956",
   "references/creative-direction.md": "6c795841d5eba8b01ecf68d50fffb526078c2697d241cd81e79a85647e2d8618",
   "references/delivery.md": "354def2972f62da07a051df4505ec8e347767f51c0289df01d2303f329f1e24e",
-  "references/easing-graphs.md": "024c8e25e4c110caf7b18815c3a339908f7e2a8077117723f41b99842020afc2",
+  "references/easing-graphs.md": "04afc94811a8acb7fec264ad4c0be87f58d52bd7e7fe30cc7e0776e530d7bb54",
   "references/motion-graphics.md": "3bbbe65793f9c54a64e232254f05001078c3d95205a0a16f6917a70fab5a57a9",
   "references/promo.md": "a894a7471e8e9e1f8be73edd65da428588a146701406641c91a6ef20d6263a73",
   "references/scripts.md": "f5e7bd53514bdf7212a298c4972cb33f948cd6447740b4c357f1cf21d0107215",
@@ -27,13 +27,15 @@
   "references/xml.md": "e7e4ebb980b822ca85761eb3dc33c59911263b40d913c4a675657835c7b3982d",
   "scripts/analyze_xml.py": "1c827c85a7788ca1a29c0c6836fd240701a1353eb76cc768879dbeb116d68357",
   "scripts/audit_graphics.py": "233596dc1de0bbf0588027c660e9716cf8c2b216b08a74ccd7604f204dac6fb8",
-  "scripts/brand_motion.py": "3dcd22912cd0dbf63598af0236739407460615e9b8feeefc15a3de2bbdebc9e1",
+  "scripts/brand_motion.py": "cc4c1a25e3ec57dcde1146457f6f67a15d65d6df626ba7fb1b348f120339208e",
   "scripts/check_campaign.py": "ba33e46263c96378ede01c4123ece43b563ac277af7cdbbeb44d8117465ff378",
   "scripts/check_titles.py": "ad65c1f6be693786aaeee68b61cfb8ba1aa7990f12d1328b7b04ff2ef67b637a",
-  "scripts/choreograph.py": "42437bf01824cc566badd9f82e6cdbcd021bc2dea2445cc8d3dd9b14856f860b",
+  "scripts/choreograph.py": "6dead6113350f802e4ada6f9e184c1161a7490e62083c22ff5fed90da2e14a96",
   "scripts/delivery.py": "ac83ccc0f5e4b0043602a72e0413fb0cc45ad153bb47a127b75aa5338e12e579",
   "scripts/evaluate_edit.py": "6c7c4a68070a661e954b84f30cc497a0cf5b19ab3252f6bdb09bfe2f4367d16b",
   "scripts/generate_keyframes.py": "52e6f772be39530a092c332110613211934ff32fbf74c29b0ff48754f152bc4e",
+  "scripts/motion_curves.py": "2f9947f1d5a83f02fcdecfbbf9d86d8e8f10e2f164d7eba51b67a9bf2e134d7e",
+  "scripts/review_graphs.py": "b1581790f098658b1538ca984c863596583f06cc00ae6c59f5f3c08fd6e0c988",
   "scripts/review_motion.py": "3ecebac5ea18435d623a5f3e4cdf1d16eb153f22fd4704651798edbe0dde7216",
-  "scripts/selftest.py": "9f8822e621268d69654abd64622f9b78ebb79e9ab3ef3b5b07ed563511208f0b"
+  "scripts/selftest.py": "d58e9d0a281f089c12e67700d14b54c297cf08fabc51818048e2b7005662f71e"
 }

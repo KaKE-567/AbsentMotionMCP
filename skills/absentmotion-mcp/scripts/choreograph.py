@@ -4,6 +4,7 @@ import json
 import math
 from generate_keyframes import load, require, frame_ms
 from evaluate_edit import evaluate
+from motion_curves import curve
 
 
 def plan(mode, project, layers, start, contact, depth=0, mirror=False):
@@ -40,6 +41,14 @@ def plan(mode, project, layers, start, contact, depth=0, mirror=False):
         dz = depth * (1 if i%2 else -1) * (0.5+phase/2)
         def track(prop, entries):
             keys = [dict(frame=f, value=v, easing=e) for f,v,e in entries]
+            for prev,key in zip(keys,keys[1:]):
+                dt=key["frame"]-prev["frame"]
+                if prop=="opacity" and prev["value"]!=key["value"]:
+                    key["easing"]=curve("fade",dt)
+                elif key["easing"]==out:
+                    key["easing"]=curve("pop" if prop=="scale" else "enter",dt)
+                elif key["easing"]=="cubicBezier 0.6 0 1 0.4":
+                    key["easing"]=curve("exit",dt)
             tracks.append(dict(layerId=lid, property=prop, mode="merge", keys=keys))
         out = "cubicBezier 0.18 0.78 0.28 1"
         settle = "cubicBezier 0.32 0 0.25 1"
