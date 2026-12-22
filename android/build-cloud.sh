@@ -15,6 +15,7 @@ export GOROOT="$work/go" GOTOOLCHAIN=local GOOS=android GOARCH=arm64 CGO_ENABLED
 export CC="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
 export CGO_LDFLAGS="-Wl,-z,max-page-size=16384"
 export GOMODCACHE="$work/mod" GOCACHE="$work/cache"
+export GOFLAGS=-modcacherw
 mkdir -p "$out/jni/arm64-v8a" "$out/assets/cloudflared"
 "$GOROOT/bin/go" build -p 3 -mod=readonly -buildmode=pie -trimpath -ldflags="-s -w -X main.Version=2026.12.2" -o "$out/jni/arm64-v8a/libamcloud.so" ./cmd/cloudflared
 "$GOROOT/bin/go" mod verify
