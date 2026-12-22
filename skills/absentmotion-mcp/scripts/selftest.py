@@ -59,6 +59,61 @@ class StudyTests(unittest.TestCase):
         self.assertEqual([keys[0]["frame"],keys[-1]["frame"]],[59,96])
         self.assertEqual(keys[-1]["value"], [1,1])
 
+    def test_graphics_audit(self):
+        from audit_graphics import audit
+        p = dict(self.project, width=1920, height=1080, durationMs=14999)
+        layers = [dict(self.layer,id=str(i),effects=[dict(id="absent.softglow")],
+                       keyframes=[dict(property="location",keys=[
+                           dict(ms=0,value=[i,0,0]),dict(ms=600,value=[540,960,0])])])
+                  for i in range(6)]
+        report = audit(p,1080,1920,60,15000,layers,True)
+        self.assertEqual(len(report["issues"]),2)
+        self.assertEqual(len(report["review"]),3)
+        self.assertIn("600 ms",report["review"][-1])
+        layers.append(dict(kind="camera"))
+        layers[0]["z"] = 100
+        ok = audit(p,1920,1080,60,15000,layers,True)
+        self.assertFalse(ok["issues"])
+        self.assertEqual(len(ok["review"]),2)
+        self.assertTrue(audit(p,1920,1080,60,14000)["issues"])
+
+    def test_choreography(self):
+        from choreograph import plan
+        for fps in (24,25,30,48,50,60,120):
+            p = dict(self.project,fps=fps,durationMs=4999)
+            layers = [dict(self.layer,id=str(i),sampleMs=0,startMs=0,endMs=4999,
+                           x=300+15*i,opacity=.7) for i in range(32)]
+            for mode in ("gather","assemble"):
+                result = plan(mode,p,layers,0,fps,160)
+                self.assertFalse(evaluate(p,layers,result)["issues"])
+                loc = [t["keys"] for t in result["tracks"] if t["property"]=="location"]
+                self.assertEqual(len(loc),32)
+                self.assertGreater(len(set(k[-1]["frame"] for k in loc)),1)
+                self.assertEqual(max(k[-1]["frame"] for k in loc),fps)
+                self.assertLess(loc[0][0]["value"][2]*loc[1][0]["value"][2],0)
+                after = copy.deepcopy(layers)
+                for layer, keys in zip(after,loc):
+                    self.assertEqual(keys[-1]["value"],[layer["x"],layer["y"],0])
+                    layer["keyframes"] = copy.deepcopy([t for t in result["tracks"]
+                                                        if t["layerId"]==layer["id"]])
+                    for t in layer["keyframes"]:
+                        for k in t["keys"]:
+                            k["ms"] = frame_ms(k["frame"],fps)
+                self.assertFalse(evaluate(p,after,result,True)["issues"])
+
+    def test_choreography_guards(self):
+        from choreograph import plan
+        a = dict(self.layer,sampleMs=1100)
+        b = dict(a,id="202")
+        for changes in (dict(parent="1"),dict(hidden=True),dict(locked=True),dict(mediaUri="x"),
+                        dict(keyframes=[dict(keys=[{}])]),dict(id=a["id"]),dict(endMs=1100)):
+            with self.assertRaises(ValueError):
+                plan("assemble",self.project,[a,dict(b,**changes)],60,80)
+        with self.assertRaises(ValueError):
+            plan("gather",self.project,[a,b],60,70)
+        with self.assertRaises(ValueError):
+            plan("gather",self.project,[self.layer,b],60,80)
+
     def test_motion(self):
         still = [bytes(100)] * 6
         moving = [bytes([i * 20]) * 100 for i in range(1, 7)]

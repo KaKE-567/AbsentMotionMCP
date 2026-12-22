@@ -35,7 +35,7 @@ def evaluate(project, layers, plan, verify=False, beats=None, contact=None):
             require(type(idx) is int and idx >= 0 and any(e["index"] == idx and not e.get("hidden")
                     and e["id"].split(".")[-1] == query for e in l.get("effects", [])), "effect mismatch")
         else:
-            require(prop in ("scale","rotation","location","fov"), "unsupported generated property")
+            require(prop in ("scale","rotation","location","opacity","fov"), "unsupported generated property")
             require(prop != "fov" or l["kind"] == "camera", "fov needs a camera")
         prior = [k for a in l.get("keyframes", []) if a["property"] == prop and a.get("effectIndex") == idx
                  for k in a["keys"]]
@@ -51,8 +51,8 @@ def evaluate(project, layers, plan, verify=False, beats=None, contact=None):
             samples.add(f)
             v = numbers(k["value"])
             require(len(v) == {"scale":2, "location":3}.get(prop,1), "wrong vector size")
-            if prop in ("stops","tune","fov"):
-                a,b = {"stops":(-4,4),"tune":(0,4),"fov":(0.1,179.9)}[prop]
+            if prop in ("stops","tune","fov","opacity"):
+                a,b = {"opacity":(0,1),"stops":(-4,4),"tune":(0,4),"fov":(0.1,179.9)}[prop]
                 require(a <= v[0] <= b, "parameter outside range")
             if prop == "scale" and min(map(abs,v)) < 1:
                 warnings.append(f"frame {f}: check edges if this layer must cover the canvas")

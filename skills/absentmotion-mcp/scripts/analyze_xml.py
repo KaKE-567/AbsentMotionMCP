@@ -55,13 +55,19 @@ def analyze(path, detail=False):
             layer = dict(scene=scene, number=len(records)+1, kind=token(node.tag),
                          startMs=int(node.get("startTime")), endMs=int(node.get("endTime")),
                          parented="parent" in node.attrib, effects=[], tracks=[])
+            if detail:
+                layer["location"] = None
+                loc = node.find("transform/location")
+                if loc is not None:
+                    layer["location"] = vector(loc.get("value", ""))
+                layer["hidden"] = node.get("hidden") == "true"
             records.append(layer)
             effect = None
         if node.tag == "effect" and layer:
             name = token(node.get("id"))
             effects[name] += 1
             effect = len(layer["effects"])
-            layer["effects"].append(dict(name=name, enabled=node.get("enabled", "true") != "false"))
+            layer["effects"].append(dict(name=name, enabled=node.get("enabled", "true") != "false" and node.get("hidden") != "true"))
         keys = node.findall("kf")
         if keys:
             prop = token(node.get("name", node.tag))
@@ -89,6 +95,8 @@ def analyze(path, detail=False):
     summary.update(layers=kinds, effects=effects, properties=props, easing=dict(curves.most_common(10)))
     if detail:
         summary["localLayers"] = records
+        summary["exportWidth"] = int(root.get("exportWidth", summary["width"]))
+        summary["exportHeight"] = int(root.get("exportHeight", summary["height"]))
     return summary
 
 
