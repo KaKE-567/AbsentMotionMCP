@@ -164,14 +164,12 @@ object McpKeepAlive {
 }
 
 private class PhoneTunnel(val app: Context, edit: Boolean, preview: Boolean, bridge: McpBridge) {
-    private val deadline = android.os.SystemClock.elapsedRealtime() + 1800000L
-    @Volatile private var closed = false
-    private val permission = CloudScope(edit, preview) { !closed && android.os.SystemClock.elapsedRealtime() < deadline }
+    private val permission = CloudScope(edit, preview)
+    private val closed get() = !permission.active()
     val secret = McpServer.newToken() + McpServer.newToken()
     private val server = McpServer(0, secret, McpMethods(McpTools(bridge)), permission)
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
-    private val expiry = Runnable { finish(R.string.am_cloud_expired) }
-    private val timeout = Runnable { if (hostname.isEmpty()) finish(R.string.am_cloud_error) }
+    private val startupTimeout = Runnable { if (hostname.isEmpty()) finish(R.string.am_cloud_error) }
     private var child: Process? = null
     var hostname by mutableStateOf("")
         private set
@@ -186,10 +184,9 @@ private class PhoneTunnel(val app: Context, edit: Boolean, preview: Boolean, bri
 
     @Synchronized
     fun close() {
-        closed = true
+        permission.stop()
         if (current === this) current = null
-        main.removeCallbacks(expiry)
-        main.removeCallbacks(timeout)
+        main.removeCallbacks(startupTimeout)
         server.stop()
         child?.destroyForcibly()
         child = null
@@ -212,8 +209,7 @@ private class PhoneTunnel(val app: Context, edit: Boolean, preview: Boolean, bri
         current = this
         McpKeepAlive.start(app, 0)
         if (closed) return
-        main.postDelayed(expiry, 1800000L)
-        main.postDelayed(timeout, 75000L)
+        main.postDelayed(startupTimeout, 75000L)
         kotlin.concurrent.thread(isDaemon = true, name = "AMCloud") {
             try {
                 synchronized(this) { if (closed || !server.start()) return@thread }
@@ -228,7 +224,10 @@ private class PhoneTunnel(val app: Context, edit: Boolean, preview: Boolean, bri
                         if ("Registered tunnel connection" in line) registered = true
                         if (registered && host.isNotEmpty()) {
                             val ready = host
-                            main.post { if (!closed) hostname = ready }
+                            main.post {
+                                main.removeCallbacks(startupTimeout)
+                                if (!closed) hostname = ready
+                            }
                             registered = false
                         }
                     }
@@ -244,7 +243,7 @@ private class PhoneTunnel(val app: Context, edit: Boolean, preview: Boolean, bri
         var current by mutableStateOf<PhoneTunnel?>(null)
         var message by mutableStateOf(0)
         fun disconnect() {
-            current?.finish(R.string.am_cloud_expired)
+            current?.finish(R.string.am_cloud_stopped)
         }
     }
 }

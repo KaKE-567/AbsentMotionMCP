@@ -4,7 +4,7 @@
 
 In the ARM64 test APK open Settings → Advanced → Cloud Mode. Leave local MCP off unless you also need LAN access. Choose editing and previews only if required. Tap Start Cloud Mode and wait for the hostname. The separate key belongs in a project network secret as described in step 2 under Connect the cloud session. Never share the key in chat. Cloudflare handles project responses and previews. Use a non-sensitive copy.
 
-Use the two copy buttons for the hostname and key. Copying the key replaces the clipboard contents. Open the intended project before asking the agent to call `project_info`. The first successful project selection pins access for this session. Changing projects requires stopping and restarting Cloud Mode. Use the remote commands below with the copied hostname. Skip all phone shell instructions. Stop from the notification or Cloud Mode screen, then delete the secret. Each start requires a new hostname and key. Keep AbsentMotion running. New requests expire after 30 minutes. Calls already dispatched may finish.
+Use the two copy buttons for the hostname and key. Copying the key replaces the clipboard contents. Open the intended project before asking the agent to call `project_info`. The first successful project selection pins access for this session. Changing projects requires stopping and restarting Cloud Mode. Use the remote commands below with the copied hostname. Skip all phone shell instructions. Stop from the notification or Cloud Mode screen, then delete the secret. Each start requires a new hostname and key. Keep AbsentMotion running. Cloud Mode has no session timer. The 75-second connection timeout only applies during startup. Stop the session after use, especially if the key was shared. Calls already dispatched may finish.
 
 The test build compiles cloudflared 2026.12.2 for Android using Go 1.27.5 and the NDK. The ARM64 compatDebug build needs -PamTest=true and ANDROID_NDK on Linux x86_64. The helper and notices are packaged in the APK. Quick Tunnels are experimental.
 
@@ -40,7 +40,7 @@ For Cloud Mode edits, enable Allow edits and saving before starting. To add prev
 
 ## Stop and diagnose
 
-Tap Stop Cloud Mode from the app or notification. For the alternative bridge, press Ctrl+C in Termux and turn off local MCP. Delete the network secret in Antigravity. The bridge expires after 30 minutes. Leaving AbsentMotion running is necessary. Turning the LAN server on or off or restarting the app ends an active cloud session. A request already forwarded to the editor can complete.
+Tap Stop Cloud Mode from the app or notification. For the alternative bridge, press Ctrl+C in Termux and turn off local MCP. Delete the network secret in Antigravity. Only the separate Termux bridge expires after 30 minutes. Leaving AbsentMotion running is necessary. Turning the LAN server on or off or restarting the app ends an active cloud session. A request already forwarded to the editor can complete. Network failure or Android shutting down the service can still interrupt live access. Save at milestones during long edits.
 
 - An initial local connection failure means the port, token or running editor needs checking.
 - Cloud HTTP 401 means the bridge did not receive its expected temporary bearer. Verify the exact host and project, then start a fresh run. Do not paste credentials into chat.

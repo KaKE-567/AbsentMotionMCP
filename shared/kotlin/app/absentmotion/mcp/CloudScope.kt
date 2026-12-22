@@ -1,6 +1,14 @@
 package app.absentmotion.mcp
 
-class CloudScope(edit: Boolean, preview: Boolean, val active: () -> Boolean) {
+class CloudScope(edit: Boolean, preview: Boolean) {
+    @Volatile private var stopped = false
+
+    fun active(): Boolean = !stopped
+
+    fun stop() {
+        stopped = true
+    }
+
     private var project: String? = null
     private val allowed = buildSet {
         addAll(listOf("project_info", "layers_list", "layer_info", "shapes_list", "effects_list", "animations_list", "transitions_list"))

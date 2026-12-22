@@ -7,21 +7,35 @@ import org.junit.Test
 
 class CloudScopeTest {
     @Test
-    fun readOnlyAndExpired() {
-        var live = true
-        val access = CloudScope(false, false) { live }
+    fun readOnlyAndStopped() {
+        val access = CloudScope(false, false)
         assertTrue(access.allows("project_info"))
         for (tool in listOf("frame_preview", "text_add", "project_save", "media_import", "device_media_list")) {
             assertFalse(access.allows(tool))
         }
         access.requireAccess("project_info", "first")
-        live = false
+        access.stop()
         assertThrows(JsonRpcError::class.java) { access.requireAccess("project_info", "first") }
     }
 
     @Test
+    fun stopRevokesEditsAndPreviewsAndCannotReopenOldSession() {
+        val access = CloudScope(true, true)
+        access.requireAccess("project_info", "first")
+        access.requireAccess("project_save", "first")
+        access.stop()
+        access.stop()
+        val next = CloudScope(true, true)
+        assertTrue(next.active())
+        assertFalse(access.active())
+        for (name in listOf("project_info", "project_save", "frame_preview", "keyframes_batch")) {
+            assertThrows(JsonRpcError::class.java) { access.requireAccess(name, "first") }
+        }
+    }
+
+    @Test
     fun projectLock() {
-        val access = CloudScope(true, true) { true }
+        val access = CloudScope(true, true)
         assertThrows(JsonRpcError::class.java) { access.requireAccess("text_add", "first") }
         assertThrows(JsonRpcError::class.java) { access.requireAccess("project_info", null) }
         access.requireAccess("project_info", "first")
