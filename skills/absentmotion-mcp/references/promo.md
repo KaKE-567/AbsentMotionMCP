@@ -12,6 +12,8 @@ Replace the example numbers with the brief. Exit 1 means a mismatch, exit 2 mean
 
 ## 2. Prove the idea in one transition
 
+Use [Camera blocking](camera-blocking.md) to stage a reveal or follow-through before reaching for a lens move.
+
 Sketch each shot as **subject, action, landing, handoff**. Choose a physical rule that explains how the next shot comes out of the last. Block the hardest transition with flat colours, real copy and a single accent. Preview at phone size. If two consecutive holds are the same centred word with different decorations, change the framing or interaction before polishing. Keep a centred end card when it earns the hold.
 
 - For a lens move, place a foreground edge crossing the frame, a readable subject and a far field. Use camera_add at root with empty parentIds. Read the fitted camera Z and verify the camera is active. Use location [x,y,z] keys for depth. Start small relative to camera distance, keep objects in front of the lens, and check near and far edges move at different rates. Test camera_move on a free interval. Check the following frame for a snap back. See [camera setup](motion-graphics.md).

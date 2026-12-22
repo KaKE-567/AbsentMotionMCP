@@ -91,7 +91,7 @@ def generate(name, project, layer, start, frames=None, amount=1.0, mirror=False)
         keys = track["keys"]
         if keys[0]["value"] != base and start > 0 and frame_ms(start-1, fps) >= layer["startMs"]:
             keys.insert(0, dict(frame=start-1, value=base, easing="linear"))
-        if keys[-1]["value"] != base and frame_ms(start+n, fps) <= min(layer["endMs"], project["durationMs"]):
+        if not spec.get("camera") and keys[-1]["value"] != base and frame_ms(start+n, fps) <= min(layer["endMs"], project["durationMs"]):
             keys.append(dict(frame=start+n, value=base, easing="linear"))
         tracks.append(track)
     return dict(dryRun=True, tracks=tracks)

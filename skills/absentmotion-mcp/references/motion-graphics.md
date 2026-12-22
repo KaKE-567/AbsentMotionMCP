@@ -36,4 +36,4 @@ For a 1920 × 1080 scene at 60 fps, use this example on an existing unrotated pa
 
 Build a stationary composition first. For a camera move, keep the foreground, main subject and background on separate planes. Confirm the actual camera is active with a small test and inspect the corners. Give the nearest plane extra image area. Keep captions stable where the brief calls for a fixed overlay. Parent only after checking both sides of the move, since preserving placement at one frame does not guarantee the whole trajectory.
 
-For a gradual lens push, use a clean camera with a known field of view and a window ending at its last frame. For a short move inside a longer shot, design a return or a long hold. A one-frame reset will read as a cut. Use the built-in camera_move for its native moves when the existing camera interval is free.
+Plan the shot with [Camera blocking](camera-blocking.md). Use a dedicated camera interval. The camera helpers hold their final pose. Check the cut into the next camera explicitly.

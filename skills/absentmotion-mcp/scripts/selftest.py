@@ -51,6 +51,39 @@ class StudyTests(unittest.TestCase):
                     after["keyframes"][0]["keys"].pop()
                     self.assertTrue(evaluate(project, [after], plan, True)["issues"])
 
+    def test_camera_paths(self):
+        from camera_path import plan, PATHS, TIMING
+        cam = dict(self.layer, kind="camera", startMs=0, z=-1200, endMs=1999)
+        for fps in (24, 25, 30, 48, 50, 60, 120):
+            project = dict(self.project, fps=fps)
+            for name, path in PATHS.items():
+                for timing in TIMING:
+                    with self.subTest(fps=fps, path=name, timing=timing):
+                        result = plan(project, cam, 2, fps, path, timing)
+                        self.assertFalse(evaluate(project, [cam], result)["issues"])
+                        keys = result["tracks"][0]["keys"]
+                        self.assertEqual(keys[0]["value"], [540, 600, -1200])
+                        self.assertEqual(keys[-1]["frame"], fps)
+                        self.assertEqual(keys[-1]["value"], [540+1080*path[2][0], 600+1200*path[2][1], -1200])
+                        self.assertTrue(all(k["value"][2] == -1200 for k in keys))
+                        self.assertTrue(all(a["value"][0] <= b["value"][0] for a,b in zip(keys, keys[1:])))
+                        if name == "arc":
+                            self.assertLess(min(k["value"][1] for k in keys), 450)
+                        if name == "truck":
+                            self.assertEqual(len(keys), 2)
+                            self.assertEqual(keys[-1]["easing"] == "linear", timing == "travel")
+
+    def test_camera_hold_and_guards(self):
+        from camera_path import plan, PATHS
+        cam = dict(self.layer, kind="camera", startMs=0, z=-1200, fov=60, endMs=1999)
+        for name in ("camera-drift", "lens-push"):
+            keys = generate(name, self.project, cam, 10, 30)["tracks"][0]["keys"]
+            self.assertEqual(keys[-1]["frame"], 39)
+        for change in (dict(parent="33"), dict(locked=True), dict(keyframes=[dict(keys=[{}])]),
+                       dict(hidden=True), dict(endMs=55), dict(kind="text")):
+            with self.assertRaises(ValueError):
+                plan(self.project, dict(cam, **change), 0, 50, PATHS["follow"])
+
     def test_known_timing(self):
         plan = generate("push-return", self.project, self.layer, 60)
         self.assertEqual([k["frame"] for k in plan["tracks"][0]["keys"]], [60,79,95])
