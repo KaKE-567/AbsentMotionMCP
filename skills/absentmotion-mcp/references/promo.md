@@ -63,3 +63,25 @@ python3 scripts/audit_graphics.py "$work/project.xml" --format 1080 1920 60 --du
 ```
 
 The audit checks available format fields and root layer patterns. It skips nested scene motion and parented positions. Distinct Z values alone cannot prove visible parallax. Review actual playback if available, using [motion sampling](creative-direction.md) to find suspicious holds. Verify delivered file dimensions and audio separately when exporting. Report the saved project, one concrete before/after observation and what remains unverified. Never award a quality score from layer counts or tests.
+
+## 6. Check type through the camera move
+
+A vertical promo passed the format audit and used real depth, yet a left-aligned headline lost its first letter as the camera panned across its hold. Position keys stayed constant while the word slipped off screen. A tiny ring against a dark field was also the only visible subject between two titles. These failures need rendered checks.
+
+1. Schedule previews from the actual scene. Supply project_info followed by detailed layer_info for the root text and cameras, or one exported XML. The helper samples each hold at five positions and includes camera keys inside it. It groups letters sharing a trim and uses bright opacity keys as a timing estimate. Manually add frames for nested text, overshoots, masked reveals, low-opacity copy and the gaps between holds.
+
+```sh
+python3 scripts/check_titles.py "$work/project.json" "$work"/title-*.json "$work"/camera-*.json
+python3 scripts/check_titles.py "$work/project.xml"
+```
+
+2. Submit each previewRequests entry to frame_preview. Read the full word on the first, middle and **last** clear frame. Check punctuation and the first and last glyph against all four edges. Verify again after changing camera, wrap width, font or Z. With local PNGs and Pillow, choose the vertical band containing the word and excluding other bright objects. Top is 0, bottom is 1. For a light title around the upper third try the following.
+
+```sh
+python3 scripts/check_titles.py --band 0.28 0.43 --margin 0.06 "$work"/hold-*.png
+```
+
+Results follow input order. Exit 1 flags missing high-contrast pixels, edge contact or a narrow horizontal margin. For dark letters on light use --dark-text. The detector counts foreground columns, cannot read words, and can miss a fully cropped glyph. A clean margin around the remaining letters can still conceal a missing letter. Compare the actual spelling to the brief. When Pillow is unavailable inspect each PNG directly. Never infer framing from a successful audit.
+
+3. Repair the worst frame first. For a left-aligned headline, inspect the whole wrap box. Move the text inward or reduce the camera sweep. If the whole word fits at one instant only, compensate its motion through the hold. Preserve the layout relationship to any drawn lines. On a copy, offset all relevant location keys together while retaining their timing, easing, Y and Z. Use dryRun, read back and compare before/after with the same preview times. Check the opposite edge too.
+4. For a transition that feels empty, sample every 2–3 frames around the handoff. Follow one visible contour. Keep the outgoing shape alive through the first incoming stroke, or have a travelling glint draw it. For a sparse field, give a few leading points tapered followers delayed by 2, 4 and 6 frames at 60 fps. Compare against the plain version. Remove followers if they distract or overload playback. For a grid collapse, rotate the outer nodes during the hold, then pull them into the core in waves. Match the brightest moment to the release. Use a deliberate pause only when the next action reads more clearly because of it.

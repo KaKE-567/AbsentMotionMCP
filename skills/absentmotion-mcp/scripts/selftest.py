@@ -114,6 +114,28 @@ class StudyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             plan("gather",self.project,[self.layer,b],60,80)
 
+    def test_title_edges(self):
+        from check_titles import inspect_rows
+        for x, expected in [(0,["left edge contact"]),(4,["left small margin"]),
+                            (15,[]),(80,["right edge contact"])]:
+            row = bytes(x)+bytes([245])*20+bytes(80-x)
+            self.assertEqual(inspect_rows([row]*8)["review"],expected)
+            self.assertEqual(inspect_rows([bytes(255-p for p in row)]*8,light=False)["review"],expected)
+        self.assertTrue(inspect_rows([bytes(100)]*10)["review"])
+
+    def test_title_schedule(self):
+        from check_titles import schedule
+        p = dict(self.project,durationMs=14999)
+        title = dict(kind="text",startMs=7040,endMs=8090,keyframes=[
+            dict(property="opacity",keys=[dict(ms=7180,value=1),dict(ms=7920,value=1)])])
+        cam = dict(kind="camera",startMs=0,endMs=14999,keyframes=[
+            dict(property="location",keys=[dict(ms=7450)])])
+        result = schedule(p,[title,title,cam])
+        self.assertEqual(len(result),1)
+        self.assertIn(7458,result[0]["timesMs"])
+        self.assertIn(7925,result[0]["timesMs"])
+        self.assertEqual(schedule(p,[dict(title,hidden=True)]),[])
+
     def test_motion(self):
         still = [bytes(100)] * 6
         moving = [bytes([i * 20]) * 100 for i in range(1, 7)]
