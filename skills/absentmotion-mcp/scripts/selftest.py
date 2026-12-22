@@ -136,6 +136,45 @@ class StudyTests(unittest.TestCase):
         self.assertIn(7925,result[0]["timesMs"])
         self.assertEqual(schedule(p,[dict(title,hidden=True)]),[])
 
+    def test_campaign(self):
+        from check_campaign import check
+        p = load(ROOT/"examples/campaign.json")
+        self.assertFalse(check(p)["issues"])
+        self.assertIn("reserve a placeholder and report missing mark",check(p)["review"])
+        self.assertEqual(sum("reuse prior" in v for v in check(p,p)["review"]),4)
+        p["shots"][1].update(scope="",source="local",comparator="",startMs=500)
+        self.assertEqual(len(check(p)["issues"]),4)
+
+    def test_brand_motion(self):
+        from brand_motion import build
+        for fps in (24,25,30,48,50,60,120):
+            p = dict(self.project,fps=fps,durationMs=5000)
+            layers = [dict(self.layer,id=str(i+1),sampleMs=0,startMs=0,endMs=4999,
+                           opacity=1,tilt=[0,0],y=300+i*130) for i in range(5)]
+            for mode,targets in (("mark",[dict(layers[0],mediaUri="content://example")]),
+                                 ("parallel",layers)):
+                result = build(mode,p,targets,0,fps)
+                self.assertFalse(evaluate(p,targets,result)["issues"])
+                if mode=="mark":
+                    self.assertEqual(result["tracks"][0]["keys"][-1]["value"],[0,0])
+                after=copy.deepcopy(targets)
+                for layer in after:
+                    layer["keyframes"]=copy.deepcopy([t for t in result["tracks"] if t["layerId"]==layer["id"]])
+                    for t in layer["keyframes"]:
+                        for k in t["keys"]:
+                            k["ms"]=frame_ms(k["frame"],fps)
+                self.assertFalse(evaluate(p,after,result,True)["issues"])
+
+    def test_brand_guards(self):
+        from brand_motion import build
+        l=dict(self.layer,sampleMs=1000,opacity=1,mediaUri="content://example")
+        for changes in (dict(mediaUri=None),dict(inTime=0),dict(locked=True),dict(parent="45"),
+                        dict(keyframes=[{}]),dict(tilt=[1,1]),dict(hidden=True)):
+            with self.assertRaises(ValueError):
+                build("mark",self.project,[dict(l,**changes)],60,90)
+        with self.assertRaises(ValueError):
+            build("parallel",self.project,[l,l],60,90)
+
     def test_motion(self):
         still = [bytes(100)] * 6
         moving = [bytes([i * 20]) * 100 for i in range(1, 7)]

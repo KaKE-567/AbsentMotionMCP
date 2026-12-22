@@ -1,0 +1,42 @@
+{
+  "product": "Gemini Helium",
+  "brandSource": "https://about.google/products/",
+  "durationMs": 15000,
+  "mark": "pending",
+  "sound": "Use approved device audio if available. Otherwise deliver a silent draft.",
+  "shots": [
+    {
+      "startMs": 0, "endMs": 2100, "kind": "identity",
+      "copy": "Gemini Helium",
+      "action": "A blinking code caret pulls the title out of a paper fold",
+      "palette": "porcelain and graphite", "layout": "large left-aligned type",
+      "handoff": "Caret grows into a timing line"
+    },
+    {
+      "startMs": 2100, "endMs": 7300, "kind": "claim",
+      "copy": "Up to 2× faster coding turns",
+      "source": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+      "scope": "Google internal live coding tests, Extra High",
+      "comparison": true, "comparator": "Gemini Hydrogen",
+      "action": "A single line winds through a numeral as code resolves",
+      "palette": "ink and warm yellow", "layout": "oversized numeral above qualifier",
+      "handoff": "Timing line splits into three paths"
+    },
+    {
+      "startMs": 7300, "endMs": 12100, "kind": "claim",
+      "copy": "Work in parallel",
+      "source": "https://antigravity.google/blog/gemini-helium-in-google-antigravity/",
+      "scope": "Parallel subagents in Google Antigravity",
+      "action": "One task fans into three illustrative workstreams that recombine",
+      "palette": "white with red, blue and green accents", "layout": "three offset rows",
+      "handoff": "Paths converge into a glint on the mark"
+    },
+    {
+      "startMs": 12100, "endMs": 15000, "kind": "identity",
+      "copy": "Gemini Helium",
+      "action": "Dimensional mark turns to face the viewer, a caret returns",
+      "palette": "neutral white and original logo colours", "layout": "optically centred lockup",
+      "handoff": "Match the opening caret position and brightness"
+    }
+  ]
+}
