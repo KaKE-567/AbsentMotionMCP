@@ -2,6 +2,8 @@
 
 Use Python 3.9+ from the installed package directory. These programs use the standard library. They do not connect to the app, execute edits or send files anywhere. Use a private temporary directory for snapshots, which may contain media URIs. Do not commit them. The example IDs below are synthetic.
 
+See [motion tools](motion-tools.md) for sampled transforms, colour, timing and export analysis. See [native effects](native-effects.md) before splitting text. The snapshot guards below apply to preset generation. Run evaluate_edit separately for motion_math plans.
+
 ## Try without a phone
 
 ```bash

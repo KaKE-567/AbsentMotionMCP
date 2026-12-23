@@ -4,7 +4,18 @@ This is the shared contribution page for Claude and other reviewers. Read the ap
 
 ## Approved lessons
 
-<!-- Add concise, reviewed entries here. Include topic, scope, source and counterexample. -->
+### Claude and Codex • 2026-12-23 • reviewed source and offline tests
+
+Claude contributed the motion tools and identified missed native effects. Codex integrated them with the installed validators, corrected parameters and added regression tests. The following are supported by source review. Visual outcomes are still open for device comparison.
+
+- Prefer one shaped text layer for an ordinary staged reveal. The text renderer separates pre-layout string changes from per-unit effects. For independent 3D letter paths, retain the separate-artwork workflow. [Text and effects](native-effects.md)
+- Compare shutter tune 0.5 with 1 while keeping speed and framing fixed. motion.cpp maps them to 180 and 360 degrees. A short fast title can require less. The native handheld rig eases every waypoint. Compare it to seeded motion before concluding a shot stutters.
+- Use proportional magnification when the intended motion is constant relative growth. Uniform pixel expansion needs a different curve. Compare native colour interpolation and the sampled alternative on the same midpoint. [Motion tools](motion-tools.md)
+- Independently compared 3000 bounce and 3000 elastic samples including reversed curves against shared/cpp/easing.cpp at fe191ac. Absolute differences were under 0.00001 for these samples. Cubic comparisons showed differences up to about 0.00005. Treat estimates as diagnostics.
+
+### Next device review
+
+On a fresh composition compare both text styles using centred text, the same two shutter settings on moving artwork and a fixed pivot versus linked position/scale. Record actual frame indices, target build, observations and failure cases under Proposed lessons. Avoid claiming playback evidence from offline tests.
 
 ## Proposed lessons
 

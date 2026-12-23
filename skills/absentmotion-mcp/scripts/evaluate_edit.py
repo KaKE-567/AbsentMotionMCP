@@ -2,6 +2,7 @@ DESCRIPTION = "Check a generated frame plan against snapshots. Never writes to a
 import argparse
 import json
 import math
+import re
 from generate_keyframes import frame_ms, load, require
 
 
@@ -10,6 +11,12 @@ def numbers(v):
     require(vals and all(type(x) in (float, int) and math.isfinite(x) for x in vals),
             "expected finite numbers")
     return vals
+
+
+def colour_value(value):
+    require(isinstance(value,str) and re.fullmatch(r"#[0-9A-Fa-f]{6}(?:[0-9A-Fa-f]{2})?", value),
+            "expected #RRGGBB or #AARRGGBB")
+    return ("ff" if len(value)==7 else "") + value[1:].lower()
 
 
 def evaluate(project, layers, plan, verify=False, beats=None, contact=None):
@@ -35,7 +42,7 @@ def evaluate(project, layers, plan, verify=False, beats=None, contact=None):
             require(type(idx) is int and idx >= 0 and any(e["index"] == idx and not e.get("hidden")
                     and e["id"].split(".")[-1] == query for e in l.get("effects", [])), "effect mismatch")
         else:
-            require(prop in ("scale","rotation","location","tilt","opacity","fov"), "unsupported generated property")
+            require(prop in ("scale","rotation","location","tilt","opacity","fov","fillColor","pivot"), "unsupported generated property")
             require(prop != "fov" or l["kind"] == "camera", "fov needs a camera")
         prior = [k for a in l.get("keyframes", []) if a["property"] == prop and a.get("effectIndex") == idx
                  for k in a["keys"]]
@@ -49,8 +56,16 @@ def evaluate(project, layers, plan, verify=False, beats=None, contact=None):
             ms = frame_ms(f, fps)
             require(l["startMs"] <= ms <= min(l["endMs"], project["durationMs"]), "outside layer or project")
             samples.add(f)
+            if prop == "fillColor":
+                v = colour_value(k["value"])
+                if verify:
+                    actual = [a for a in prior if a["ms"] == ms]
+                    if (len(actual) != 1 or colour_value(actual[0]["value"]) != v
+                            or actual[0].get("easing","linear") != k.get("easing","linear")):
+                        issues.append(f"{target} frame {f} missing or changed")
+                continue
             v = numbers(k["value"])
-            require(len(v) == {"scale":2, "tilt":2, "location":3}.get(prop,1), "wrong vector size")
+            require(len(v) == {"scale":2, "tilt":2, "location":3, "pivot":3}.get(prop,1), "wrong vector size")
             if prop in ("stops","tune","fov","opacity"):
                 a,b = {"opacity":(0,1),"stops":(-4,4),"tune":(0,4),"fov":(0.1,179.9)}[prop]
                 require(a <= v[0] <= b, "parameter outside range")

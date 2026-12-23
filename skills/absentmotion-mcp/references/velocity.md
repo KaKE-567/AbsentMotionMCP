@@ -1,5 +1,7 @@
 # Map source time to project time
 
+See [the contact solver](motion-tools.md#solve-a-contact) to target a frame with a speed ramp.
+
 ### Timing a contact
 
 Suppose a sword hits a shield at source time 2840 ms. The music accent is at project time 2000 ms and the shot starts at 1500 ms. At normal speed select `fromMs = 2840 - (2000 - 1500) = 2340`. After import, inspect the actual start and check the two frames either side of the hit. If the source in-point would be negative, move the shot start or choose a different take. A speed ramp changes the contact time even when its endpoints stay fixed.

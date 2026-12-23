@@ -6,12 +6,14 @@ description: >-
   effect stacks, keyframe generation and project review in AbsentMotion.
 license: Apache-2.0
 metadata:
-  version: "7.0.0"
+  version: "7.1.0"
 ---
 
 # Direct an edit in AbsentMotion
 
 Use the connected editor for live changes. Python helpers run locally without a token. The sound helper writes a WAV to a new file. Paths below are relative to this directory. [Setup and connection](https://github.com/KaKE-567/AbsentMotionMCP/blob/mcp-server/docs/MCP_SETUP.md).
+
+For text reveals, pivots, draw-on strokes, blur, echo, repeaters or along-path animation, consult [Native effects](references/native-effects.md) before building manual layers. For springs, proportional zooms, handheld movement, colour transitions, speed ramps and export checks, use [Motion tools](references/motion-tools.md). Inspect the chosen method in the editor. These are options, never a list of effects to apply to every shot.
 
 ## Learn from the shot
 

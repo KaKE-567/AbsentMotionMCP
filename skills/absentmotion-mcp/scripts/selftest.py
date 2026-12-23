@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from test_motion_tools import WorkshopTests
 from analyze_xml import analyze
 from evaluate_edit import evaluate
 from review_motion import review

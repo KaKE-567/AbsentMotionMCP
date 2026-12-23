@@ -1,0 +1,15 @@
+{
+  "fps": 60,
+  "startFrame": 120,
+  "durationMs": 2000,
+  "inMs": 4000,
+  "speed": 1.0,
+  "keepDuration": false,
+  "points": [
+    {"u": 0, "speed": 2.0},
+    {"u": 0.4, "speed": 0.4, "ease": "cubicBezier 0.42 0 0.58 1"},
+    {"u": 0.6, "speed": 0.4, "ease": "linear"},
+    {"u": 1, "speed": 1.5, "ease": "cubicBezier 0.42 0 0.58 1"}
+  ],
+  "solve": {"point": 0, "sourceMs": 5000, "targetFrame": 204}
+}

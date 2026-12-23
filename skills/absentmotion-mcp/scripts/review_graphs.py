@@ -1,32 +1,19 @@
 """Measure timing curves on an XML project or a generated frame plan."""
 import argparse
 import json
-import math
 from xml.etree.ElementTree import ParseError
 from analyze_xml import read_scene, numeric, vector
 from generate_keyframes import load, require
 
 
+from engine_ease import progress as sample_ease
+
+
 def progress(ease, u):
-    if ease in (None, "linear", ""):
-        return u
-    parts = ease.split()
-    if len(parts) != 5 or parts[0] != "cubicBezier":
+    try:
+        return sample_ease(ease, u)
+    except (ValueError, ArithmeticError):
         return None
-    x1,y1,x2,y2 = map(numeric,parts[1:])
-    require(0<=x1<=1 and 0<=x2<=1, "invalid time handles")
-    if u==0 or u==1:
-        return u
-    def bez(a,b,t):
-        return 3*t*(1-t)*((1-t)*a+t*b)+t**3
-    lo,hi=0.,1.
-    for _ in range(28):
-        t=(lo+hi)/2
-        if bez(x1,x2,t)<u:
-            lo=t
-        else:
-            hi=t
-    return bez(y1,y2,(lo+hi)/2)
 
 
 def measure(keys, name, layer, flags):
