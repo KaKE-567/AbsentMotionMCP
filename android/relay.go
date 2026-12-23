@@ -15,23 +15,27 @@ func main() {
  port, err := strconv.Atoi(os.Args[1])
  if err != nil || port < 1 || port > 65535 { log.Fatal("invalid port") }
  cfg := &ssh.ClientConfig{
-  User: "nokey", Timeout: 12*time.Second,
+  BannerCallback: ssh.BannerDisplayStderr(), User: "nokey", Timeout: 12*time.Second,
   HostKeyAlgorithms: []string{ssh.KeyAlgoED25519},
   HostKeyCallback: func(_ string, _ net.Addr, k ssh.PublicKey) error {
    if ssh.FingerprintSHA256(k) != "SHA256:pG6qrBxubYfWa1Zadu/V0NUgjEDiBds/7e2xzte/QNM" { return fmt.Errorf("host key mismatch") }
    return nil
   },
  }
+ log.Print("dial")
  client, err := ssh.Dial("tcp", "localhost.run:22", cfg)
  if err != nil { log.Fatal(err) }
  defer client.Close()
+ log.Print("authenticated")
  listener, err := client.Listen("tcp", "127.0.0.1:80")
  if err != nil { log.Fatal(err) }
  defer listener.Close()
+ log.Print("forwarded")
  session, err := client.NewSession()
  if err != nil { log.Fatal(err) }
  session.Stdout, session.Stderr = os.Stdout, os.Stderr
- if err = session.Shell(); err != nil { log.Fatal(err) }
+ if err = session.Start("--output json"); err != nil { log.Fatal(err) }
+ log.Print("session started")
  go func() { session.Wait(); client.Close() }()
  go func() {
   for range time.Tick(25*time.Second) {
