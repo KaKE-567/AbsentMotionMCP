@@ -1,5 +1,7 @@
 # Tool map and recovery
 
+[Cloud uploads, font import and 13 reusable motion plans](cloud-library.md)
+
 ## Tool reference
 
 Use the connected server's `tools/list` as the authority for argument schemas. IDs are strings. A failed edit may arrive as `isError: true` with the reason in the text block. Read it before retrying.

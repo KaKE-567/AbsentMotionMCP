@@ -1,4 +1,4 @@
-"""Inspect XML or a decoded layer list for unfinished art and visible production notes."""
+DESCRIPTION = """Inspect XML or a decoded layer list for unfinished art and visible production notes."""
 import argparse
 import json
 import re
@@ -38,7 +38,7 @@ def scan(path):
 
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser(description=__doc__)
+    p=argparse.ArgumentParser(description=DESCRIPTION)
     p.add_argument("source")
     a=p.parse_args()
     try:

@@ -1,9 +1,9 @@
-"""Curve selection for native destination keys. No editor access."""
+DESCRIPTION = """Curve selection for native destination keys. No editor access."""
 import argparse
 import json
 import math
 
-# Limit launch speed on short UI moves. Leave explicit holds and constant-rate data alone.
+
 def curve(role, frames):
     if not math.isfinite(frames) or frames<=0:
         raise ValueError("positive duration required")
@@ -19,14 +19,13 @@ def curve(role, frames):
         return "linear"
     if role=="pop":
         return "cubicBezier 0.24 0.42 0.35 1" if frames>=12 else "cubicBezier 0.32 0.24 0.55 1"
-    # Mirror time and distance for an exit. Keep both end tangents finite.
+
     x,y,z=(.30,.18,.55) if frames<12 else ((.26,.46,.32) if frames<24 else (.22,.58,.28))
     points=(x,y,z,1) if role=="enter" else (1-z,0,1-x,1-y)
     return "cubicBezier "+" ".join(f"{v:.3g}" for v in points)
 
 
 def through(frames, values):
-    """Monotone scalar Hermite interpolation for unevenly timed native Bézier keys."""
     if len(frames)!=len(values) or len(frames)<2 or not all(math.isfinite(v) for v in values):
         raise ValueError("need matching frames and finite scalar values")
     if any(type(f) is not int or f<0 for f in frames) or any(b<=a for a,b in zip(frames,frames[1:])):
@@ -50,7 +49,7 @@ def through(frames, values):
 
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser(description=__doc__)
+    p=argparse.ArgumentParser(description=DESCRIPTION)
     p.add_argument("--frames",type=int,nargs="+",required=True)
     p.add_argument("--values",type=float,nargs="+",required=True)
     a=p.parse_args()

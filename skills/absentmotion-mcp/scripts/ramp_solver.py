@@ -1,4 +1,4 @@
-"""Predict where a source instant lands under a speed_curve, and solve for a contact frame.
+DESCRIPTION = """Predict where a source instant lands under a speed_curve, and solve for a contact frame.
 
 Mirrors VideoTiming.kt for the built-in cubicBezier/linear speed points: eased
 segments are sampled every 50 ms of source, and project time assumes speed
@@ -62,7 +62,6 @@ def _item_at(table, media):
 
 
 def locate(points, source_ms, in_ms, duration_ms, speed=1.0, keep=True):
-    """Return (milliseconds from clip start, new clip length) for one source instant."""
     require(duration_ms > 0 and 0.05 <= speed <= 100, "check duration and current speed")
     span = duration_ms*speed
     require(in_ms <= source_ms <= in_ms+span, "source instant is outside the trimmed range")
@@ -73,7 +72,6 @@ def locate(points, source_ms, in_ms, duration_ms, speed=1.0, keep=True):
 
 
 def solve(points, index, source_ms, target_ms, in_ms, duration_ms, speed=1.0, keep=True):
-    """Change the speed of points[index] so the source instant lands target_ms after clip start."""
     require(0 <= index < len(points), "no such point")
 
     def trial(v):
@@ -139,14 +137,13 @@ def plan(spec):
 
 
 def ramp(u_in, u_out, fast, slow):
-    """A fast - slow - fast ramp in the speed_curve point format."""
     require(0 < u_in < u_out < 1, "need 0 < u_in < u_out < 1")
     return [dict(u=0, speed=fast), dict(u=u_in, speed=slow, ease=RAMP_EASE),
             dict(u=u_out, speed=slow, ease="linear"), dict(u=1, speed=fast, ease=RAMP_EASE)]
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p = argparse.ArgumentParser(description=DESCRIPTION, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("spec", help="JSON file, see examples/ramp-contact.json")
     a = p.parse_args()
     try:

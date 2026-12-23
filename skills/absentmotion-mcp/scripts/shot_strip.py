@@ -1,4 +1,4 @@
-"""Inspect specific decoded frames without retiming or stretching a local edit."""
+DESCRIPTION = """Inspect specific decoded frames without retiming or stretching a local edit."""
 import argparse
 import json
 from pathlib import Path
@@ -35,7 +35,7 @@ def strip(video, output, frames, columns=4):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=DESCRIPTION)
     p.add_argument("video", type=Path)
     p.add_argument("output", type=Path)
     p.add_argument("frames", type=int, nargs="+")

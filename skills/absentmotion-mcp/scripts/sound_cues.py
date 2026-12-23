@@ -1,4 +1,4 @@
-"""Render original mono PCM sound cues at frame offsets. Standard library only."""
+DESCRIPTION = """Render original mono PCM sound cues at frame offsets. Standard library only."""
 import argparse
 from array import array
 import json
@@ -9,7 +9,7 @@ import sys
 import wave
 
 RATE = 48000
-# seconds, attack, exponential decay, partial frequency ratios
+
 VOICES = {
     "tap": (.105, .001, 46, (1, 2.71)),
     "bell": (1.65, .006, 3.3, (1, 2, 3.01)),
@@ -58,7 +58,7 @@ def render(plan, dest):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=DESCRIPTION)
     parser.add_argument("plan", type=Path)
     parser.add_argument("output", type=Path)
     args = parser.parse_args()

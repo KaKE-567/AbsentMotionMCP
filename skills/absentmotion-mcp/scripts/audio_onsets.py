@@ -1,4 +1,4 @@
-"""Find audible onsets in an export and compare them with intended contact frames.
+DESCRIPTION = """Find audible onsets in an export and compare them with intended contact frames.
 
 Onset = the 5 ms block where level rises sharply above the recent level. It finds
 hits and clicks, not soft swells or a beat grid. Listen as well.
@@ -15,7 +15,7 @@ from pathlib import Path
 from generate_keyframes import require
 
 RATE = 48000
-HOP = 240  # 5 ms
+HOP = 240
 
 
 def decode(path):
@@ -48,7 +48,6 @@ def onsets(samples, rise_db=9.0, floor_db=-42.0, gap=0.08):
 
 
 def compare(found, contact_frames, fps, early=1, late=2):
-    """Offset of the nearest onset from each contact, in frames (positive = sound is late)."""
     require(math.isfinite(fps) and fps > 0 and contact_frames and all(f >= 0 for f in contact_frames), "give fps and at least one contact frame")
     rows = []
     for frame in contact_frames:
@@ -74,7 +73,7 @@ def loudness(path):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p = argparse.ArgumentParser(description=DESCRIPTION, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("media")
     p.add_argument("--fps", type=float)
     p.add_argument("--contacts", type=int, nargs="*")

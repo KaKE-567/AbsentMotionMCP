@@ -1,4 +1,4 @@
-"""Sampled keyframes for motion that one cubic Bezier cannot describe.
+DESCRIPTION = """Sampled keyframes for motion that one cubic Bezier cannot describe.
 
 Motion commands print a keyframes_batch dry run. Stagger prints a timing study. Nothing touches the editor.
 Frames are absolute project frames. Keys are linear between samples, so the
@@ -41,11 +41,6 @@ def _numbers(values):
 
 
 def spring_position(t, bounce, period):
-    """Unit step response of a damped spring at t frames.
-
-    bounce is overshoot as a fraction of the travel, 0 (critically damped) to 0.5.
-    period is the undamped period in frames.
-    """
     w = 2*math.pi/period
     if bounce <= 0:
         return 1-math.exp(-w*t)*(1+w*t)
@@ -55,7 +50,6 @@ def spring_position(t, bounce, period):
 
 
 def spring(layer, prop, start, frames, a, b, bounce=0.12, period=None, stride=1):
-    """Spring from value a to b (matching lists, one entry per component)."""
     dims = {"scale":2, "location":3, "pivot":3, "tilt":2, "rotation":1}
     require(prop in dims and len(a) == len(b) == dims[prop], "use matching transform dimensions")
     _numbers(a+b)
@@ -83,12 +77,6 @@ def spring(layer, prop, start, frames, a, b, bounce=0.12, period=None, stride=1)
 
 def zoom(layer, start, frames, scale0, scale1, ease="cubicBezier 0.42 0 0.58 1",
          location=None, focus=None, stride=1):
-    """Scale change with even perceived rate, optionally holding a focal point still.
-
-    location is the layer's [x,y,z] at the first frame and focus the [x,y] screen
-    point that must not move. Valid for uniform scale, constant rotation and an
-    unparented layer.
-    """
     require(scale0 > 0 and scale1 > 0 and scale0 != scale1, "use two different positive scales")
     _numbers([scale0, scale1])
     require((location is None) == (focus is None), "give location and focus together")
@@ -110,7 +98,6 @@ def zoom(layer, start, frames, scale0, scale1, ease="cubicBezier 0.42 0 0.58 1",
 
 def dolly(layer, start, frames, position, subject_z, magnification,
           ease="cubicBezier 0.42 0 0.58 1", stride=1):
-    """Camera Z keys that magnify one depth plane at an even perceived rate."""
     require(len(position) == 3, "camera position is x y z")
     _numbers(position+[subject_z, magnification])
     require(magnification > 0 and magnification != 1, "magnification must be positive and not 1")
@@ -160,7 +147,6 @@ def from_oklab(lab):
 
 
 def colour(layer, start, frames, first, last, ease="cubicBezier 0.33 0 0.67 1", stride=3):
-    """fillColor keys that travel through OKLab instead of raw sRGB channels."""
     a, b = oklab(first), oklab(last)
     offsets = _frames(start, frames, stride)
     shape = [progress(ease, o/frames) for o in offsets]
@@ -171,7 +157,6 @@ def colour(layer, start, frames, first, last, ease="cubicBezier 0.33 0 0.67 1", 
 
 
 def _wobble(rng, hertz):
-    """Smooth zero-centred noise in [-1,1]: three incommensurate sines."""
     parts = [(rng.uniform(0.85, 1.15)*hertz*k, rng.uniform(0, 2*math.pi), w)
              for k, w in ((1, 0.6), (2.13, 0.28), (4.37, 0.12))]
     return lambda t: sum(w*math.sin(2*math.pi*f*t+p) for f, p, w in parts)
@@ -179,7 +164,6 @@ def _wobble(rng, hertz):
 
 def handheld(layer, start, frames, fps, position, rotation=0.0, pixels=6.0,
              degrees=0.25, hertz=1.1, seed=1, fade=None, stride=None):
-    """Continuous camera or layer drift that eases in from, and back to, the base pose."""
     require(len(position) == 3, "position is x y z")
     _numbers(position+[rotation, pixels, degrees, hertz])
     require(type(fps) is int and 1 <= fps <= 240, "invalid fps")
@@ -205,7 +189,6 @@ def handheld(layer, start, frames, fps, position, rotation=0.0, pixels=6.0,
 
 
 def stagger(units, step, duration, method="textprogress"):
-    """Native per-unit text timing from 'frames between units' and 'frames per unit'."""
     require(type(units) is int and 1 <= units <= 10000, "use 1 to 10000 units")
     _numbers([step, duration])
     require(step > 0 and duration > 0, "step and duration must be positive")
@@ -229,7 +212,7 @@ def stagger(units, step, duration, method="textprogress"):
 
 
 def _cli():
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p = argparse.ArgumentParser(description=DESCRIPTION, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
 
     def timed(name):

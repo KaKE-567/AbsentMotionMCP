@@ -1,4 +1,4 @@
-"""Plan an editable assembly or a curved particle convergence on fresh layers."""
+DESCRIPTION = """Plan an editable assembly or a curved particle convergence on fresh layers."""
 import argparse
 import json
 import math
@@ -53,7 +53,7 @@ def plan(mode, project, layers, start, contact, depth=0, mirror=False):
         out = "cubicBezier 0.18 0.78 0.28 1"
         settle = "cubicBezier 0.32 0 0.25 1"
         if gather:
-            # Sample an accelerating spiral. Linear interpolation avoids a stop at each sample.
+
             n = min(last-first, 32)
             points = []
             for j in range(n+1):
@@ -85,7 +85,7 @@ def plan(mode, project, layers, start, contact, depth=0, mirror=False):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=DESCRIPTION)
     p.add_argument("mode", choices=["gather","assemble"])
     p.add_argument("project")
     p.add_argument("layers", nargs="+")

@@ -1,4 +1,4 @@
-"""Screen an edit for hard-to-read text, covered text and strong flashing.
+DESCRIPTION = """Screen an edit for hard-to-read text, covered text and strong flashing.
 
 These are screening heuristics. They do not certify accessibility compliance:
 red flashes and regional analysis of a photosensitivity tool are not covered.
@@ -11,13 +11,12 @@ from pathlib import Path
 
 from generate_keyframes import require
 
-# Fractions of the frame to keep free. Platform layouts change; verify on device.
+
 SAFE = {"reels-ad": dict(top=0.14, bottom=0.35, left=0.06, right=0.06),
         "title-5": dict(top=0.05, bottom=0.05, left=0.05, right=0.05)}
 
 
 def reading(text, visible_frames, fps, cps=17.0, minimum=5/6):
-    """Is a line on screen long enough? visible_frames counts settled, legible frames only."""
     require(fps > 0 and visible_frames >= 0 and cps > 0, "check fps, frames and rate")
     count = len(" ".join(str(text).split()))
     require(count > 0, "empty text")
@@ -28,7 +27,6 @@ def reading(text, visible_frames, fps, cps=17.0, minimum=5/6):
 
 
 def safe_box(box, width, height, profile="reels-ad"):
-    """box is [left, top, right, bottom] in pixels, measured from a rendered frame."""
     require(width > 0 and height > 0, "invalid canvas")
     require(profile in SAFE and len(box) == 4 and box[0] < box[2] and box[1] < box[3], "check box and profile")
     m = SAFE[profile]
@@ -44,12 +42,6 @@ def _lut():
 
 
 def flashes(frames, fps, width, height, area=0.25, delta=0.10, dark=0.80):
-    """Count flashes per one-second window from raw RGB24 frames.
-
-    A transition is a relative-luminance change of at least delta over at least
-    `area` of the whole frame, where the darker pixel is below `dark`. A flash
-    is a pair of opposing transitions. Slow ramps are accumulated per pixel.
-    """
     require(fps > 0 and width > 0 and height > 0, "check video properties")
     lut = _lut()
     size = width*height
@@ -63,11 +55,11 @@ def flashes(frames, fps, width, height, area=0.25, delta=0.10, dark=0.80):
             continue
         up = down = 0
         for i, v in enumerate(lum):
-            if last >= 0:       # after a rise, or at the start, watch for a fall
+            if last >= 0:
                 high[i] = max(high[i], v)
                 if high[i]-v >= delta and v < dark:
                     down += 1
-            if last <= 0:       # after a fall, or at the start, watch for a rise
+            if last <= 0:
                 low[i] = min(low[i], v)
                 if v-low[i] >= delta and low[i] < dark:
                     up += 1
@@ -109,7 +101,7 @@ def video_frames(path, width=64, height=114, fps=None):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p = argparse.ArgumentParser(description=DESCRIPTION, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("reading")
     s.add_argument("text")

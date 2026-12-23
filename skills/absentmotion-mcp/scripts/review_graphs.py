@@ -1,4 +1,4 @@
-"""Measure timing curves on an XML project or a generated frame plan."""
+DESCRIPTION = """Measure timing curves on an XML project or a generated frame plan."""
 import argparse
 import json
 from xml.etree.ElementTree import ParseError
@@ -40,7 +40,7 @@ def measure(keys, name, layer, flags):
 
 
 def anchor(loc,scale,half,layer,flags):
-    # Test only simultaneous two-key X growth with matching left-edge endpoints.
+
     if len(loc)!=2 or len(scale)!=2 or not half:
         return
     if any(a[0]!=b[0] or not a[1] or not b[1] for a,b in zip(loc,scale)):
@@ -98,7 +98,7 @@ def review(path):
 
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser(description=__doc__)
+    p=argparse.ArgumentParser(description=DESCRIPTION)
     p.add_argument("source")
     a=p.parse_args()
     try:

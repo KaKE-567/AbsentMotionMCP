@@ -1,4 +1,4 @@
-"""Produce dry-run tracks for a dimensional image reveal or a parallel workflow demonstration."""
+DESCRIPTION = """Produce dry-run tracks for a dimensional image reveal or a parallel workflow demonstration."""
 import argparse
 import json
 from generate_keyframes import load, require, frame_ms
@@ -48,7 +48,7 @@ def build(mode, project, layers, start, end):
                     "use centred plain rectangles with default pivots")
             width = l["size"]["width"]*sx
             require(width>0,"check bar width")
-            # Match the hold of the corresponding parallel card. Preserve its left edge.
+
             t = .035*i
             a,b = .30+t,.68+t
             add("location",[(a,[x-.495*width,y,z],"linear"),(b,[x,y,z],soft)])
@@ -61,8 +61,8 @@ def build(mode, project, layers, start, end):
                             (.54,[x+.008*w,y,z-.018*min(w,h)],out),(.78,[x,y,z],soft)])
             add("scale",[(0,[.8*sx,.8*sy],"linear"),(.54,[1.02*sx,1.02*sy],out),(.78,[sx,sy],soft)])
         else:
-            # Each final resting point comes from the user's layout. Assemble from one input,
-            # then return to one output so the next shot can pick up its position.
+
+
             t = .035*i
             add("location",[(t,[w*.5,h*.29,z],"linear"),(.30+t,[x,y,z],out),
                             (.68+t,[x,y,z],"linear"),(.96,[w*.5,h*.72,z],soft)])
@@ -75,7 +75,7 @@ def build(mode, project, layers, start, end):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=DESCRIPTION)
     p.add_argument("mode",choices=["mark","parallel","progress"])
     p.add_argument("project")
     p.add_argument("layers",nargs="+")

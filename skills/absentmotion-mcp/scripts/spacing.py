@@ -1,4 +1,4 @@
-"""Compare the spacing of straight screen-space moves using equal time samples."""
+DESCRIPTION = """Compare the spacing of straight screen-space moves using equal time samples."""
 import argparse
 import json
 import math
@@ -24,7 +24,7 @@ def sample(distance, frames, handles):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=DESCRIPTION)
     p.add_argument("distance", type=float)
     p.add_argument("frames", type=int)
     p.add_argument("handles", nargs=4, type=float)

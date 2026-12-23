@@ -1,4 +1,4 @@
-"""Check a local campaign plan for missing evidence, timing holes and reused direction."""
+DESCRIPTION = """Check a local campaign plan for missing evidence, timing holes and reused direction."""
 import argparse
 import json
 from urllib.parse import urlsplit
@@ -58,7 +58,7 @@ def check(plan, previous=None):
 
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser(description=__doc__)
+    p=argparse.ArgumentParser(description=DESCRIPTION)
     p.add_argument("plan")
     p.add_argument("--previous")
     a=p.parse_args()

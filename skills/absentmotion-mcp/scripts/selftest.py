@@ -11,6 +11,38 @@ from generate_keyframes import PRESETS, ROOT, frame_ms, generate, load
 
 
 class StudyTests(unittest.TestCase):
+    def test_asset_transfer(self):
+        import base64, hashlib
+        from transfer_asset import CHUNK, transfer, place
+        calls = []
+        data = b"abc" * (CHUNK // 2)
+        def send(tool, args):
+            calls.append(tool)
+            self.assertEqual(tool, "asset_upload")
+            start = args["offset"]
+            self.assertEqual(base64.b64decode(args["data"]), data[start:start+CHUNK])
+            end = min(len(data), start+CHUNK)
+            return dict(assetId=args["assetId"], nextOffset=end, ready=end==len(data))
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)/"asset.wav"
+            p.write_bytes(data)
+            key = transfer(send, p)["assetId"]
+            self.assertEqual(key,hashlib.sha256(data).hexdigest()+".wav")
+            self.assertEqual(len(calls),2)
+            self.assertTrue(transfer(lambda *a:dict(assetId=key,nextOffset=len(data),ready=True),p)["ready"])
+            with self.assertRaises(ValueError):
+                transfer(lambda *a:dict(assetId=key,nextOffset=0,ready=False),p)
+            with self.assertRaises(ValueError):
+                place(lambda *a:dict(id="other"),key,"expected")
+            result = place(lambda name,a:dict(id="expected") if name=="project_info" else a,key,"expected",350)
+            self.assertEqual(result,dict(assetId=key,startMs=350))
+
+    def test_asset_host(self):
+        from transfer_asset import antigravity
+        for bad in ("https://host.trycloudflare.com","other.com","host.trycloudflare.com.example","host.trycloudflare.com/path"):
+            with self.assertRaises(ValueError):
+                antigravity(bad)
+
     def test_spacing(self):
         from spacing import sample
         self.assertEqual(sample(-120, 6, [0,0,1,1])['stepPx'], [-20]*6)

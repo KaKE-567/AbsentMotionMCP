@@ -1,4 +1,4 @@
-"""Schedule title checks or inspect rendered PNGs for high-contrast edge risks."""
+DESCRIPTION = """Schedule title checks or inspect rendered PNGs for high-contrast edge risks."""
 import argparse
 import json
 from xml.etree.ElementTree import ParseError
@@ -33,7 +33,7 @@ def schedule(project, layers):
             interval = (start,end)
             if len(visible)>=2:
                 start,end = min(visible),max(visible)
-            # Glyphs with the same trim often enter one by one.
+
             old = spans.get(interval,(start,end))
             spans[interval] = (min(old[0],start),max(old[1],end))
     times = set()
@@ -77,7 +77,7 @@ def inspect_png(path, band, margin, light):
 
 
 if __name__=="__main__":
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=DESCRIPTION)
     p.add_argument("files",nargs="+")
     p.add_argument("--band",type=float,nargs=2,metavar=("TOP","BOTTOM"))
     p.add_argument("--margin",type=float,default=.06)

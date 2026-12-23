@@ -1,10 +1,10 @@
-"""Plan a camera translation along a cubic spatial Bezier, with a separate timing curve."""
+DESCRIPTION = """Plan a camera translation along a cubic spatial Bezier, with a separate timing curve."""
 import argparse
 import json
 import math
 from generate_keyframes import frame_ms, load, require
 
-# Spatial controls relative to the camera, in canvas widths and heights.
+
 PATHS = {
     "truck": [[.24, 0], [.48, 0], [.72, 0]],
     "pedestal": [[0, -.12], [0, -.24], [0, -.36]],
@@ -34,8 +34,8 @@ def plan(project, camera, start, end, controls, timing="land"):
     require(any(n for p in controls for n in p), "empty move")
     curve = TIMING[timing]
     straight = all(abs(3*a[i]-c[i]) < 1e-8 and abs(3*b[i]-2*c[i]) < 1e-8 for i in range(2))
-    # Preserve native graph handles for straight runs. Sample curves in frame time,
-    # without easing every small interval back to a stop.
+
+
     def cubic(t, x, y, z):
         return 3*(1-t)**2*t*x + 3*(1-t)*t*t*y + t**3*z
 
@@ -69,7 +69,7 @@ def plan(project, camera, start, end, controls, timing="land"):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=DESCRIPTION)
     p.add_argument("project")
     p.add_argument("camera")
     p.add_argument("path", choices=PATHS)

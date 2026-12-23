@@ -1,4 +1,4 @@
-"""Regression tests for the motion workshop. No live editor required."""
+DESCRIPTION = """Regression tests for the motion workshop. No live editor required."""
 import json
 from pathlib import Path
 import shutil
@@ -19,7 +19,7 @@ from generate_keyframes import ROOT, frame_ms, load
 
 class WorkshopTests(unittest.TestCase):
     def test_native_samples(self):
-        # Sampled with shared/cpp/easing.cpp from fe191ac at u=.37.
+
         for name, v in [('bounce 0.3 0.6', .6641975641), ('elastic 0.25 1 0.5 1', 1.006994605),
                         ('elasticStep 0.25 0.6', .249283433), ('reverse step 0.25 0.6', .4740000069)]:
             self.assertAlmostEqual(ease.progress(name,.37), v, places=5)

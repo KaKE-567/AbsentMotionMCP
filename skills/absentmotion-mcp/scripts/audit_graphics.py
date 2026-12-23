@@ -1,4 +1,4 @@
-"""Compare the brief with project_info or XML. Inspect root choreography without judging taste."""
+DESCRIPTION = """Compare the brief with project_info or XML. Inspect root choreography without judging taste."""
 import argparse
 from collections import Counter
 import json
@@ -73,7 +73,7 @@ def audit(project, width, height, fps, duration=None, layers=None, depth=False):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=DESCRIPTION)
     p.add_argument("source", help="project_info JSON or scene XML")
     p.add_argument("--format", nargs=3, type=int, required=True, metavar=("WIDTH","HEIGHT","FPS"))
     p.add_argument("--duration-ms", type=int)

@@ -6,7 +6,7 @@ This branch adds remote editing to AbsentMotion. It edits the project in the run
 
 ## 1. Start the server
 
-1. Open the latest successful [APK run on mcp-server](https://github.com/KaKE-567/AbsentMotionMCP/actions/workflows/apk.yml?query=branch%3Amcp-server) while signed into GitHub. Download `absentmotion-test-compat-debug-apk` under Artifacts. Unzip it and install the APK. This is the arm64 Android 8+ test build with package ID `app.absentmotion.test`. Keep a backup of projects before replacing an older test build.
+1. Open the latest successful [APK run on mcp-server](https://github.com/KaKE-567/AbsentMotionMCP/actions/workflows/apk.yml?query=branch%3Amcp-server) while signed into GitHub. Download absentmotion-mcp-arm64 under Artifacts and unzip it. The ARM64 compat APK installs as AbsentMotion MCP (app.absentmotion.mcp), separate from AbsentMotion Test (app.absentmotion.test). Both can stay installed. Each has private app data. Export needed projects with media from the legacy app, import copies, and verify playback and fonts. Keep the original app and backups. Stop its tunnel before connecting to the new one. [Signing and future upgrades](MCP_SIGNING.md).
 2. In **AbsentMotion Test**, enable **Settings → Advanced → MCP server**. Open **Connection details** for the port and token. Use the build from this fork on desktop too.
 3. In Termux on the same phone, use `http://127.0.0.1:8615/mcp`. If you changed the port, use the new one. On another device on the same trusted Wi-Fi, use the address shown in the dialog. Keep the app running.
 
@@ -53,7 +53,7 @@ python3 "$HOME/install-absentmotion.py" &&
 python3 "$HOME/.agents/skills/absentmotion-mcp/scripts/selftest.py"
 ```
 
-Alternatively, run `python3 skills/install.py` from the repository or `python3 AbsentMotion-MCP-Skill-v7.1.zip` from the folder containing the offline archive. Choose one method. The installer backs up an existing package outside the discovery directory and preserves the editing lessons and private Claude notes in the same installation. Custom changes to other files remain in the backup. The standalone guide remains available for older clients.
+Alternatively, run `python3 skills/install.py` from the repository or `python3 AbsentMotion-MCP-Skill-v7.2.zip` from the folder containing the offline archive. Choose one method. The installer backs up an existing package outside the discovery directory and preserves the editing lessons and private Claude notes in the same installation. Custom changes to other files remain in the backup. The standalone guide remains available for older clients.
 
 Restart the client and look for `absentmotion-mcp`. In Gemini CLI check `/skills list`. Open the [local example](../skills/absentmotion-mcp/references/scripts.md) for a dry run. Each model still needs a client that can call the server and pass through images to inspect previews. Never put the server token into the package.
 

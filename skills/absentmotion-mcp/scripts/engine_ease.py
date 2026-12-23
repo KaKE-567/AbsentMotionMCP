@@ -1,4 +1,4 @@
-"""Sample AbsentMotion easing strings the way shared/cpp/easing.cpp evaluates them.
+DESCRIPTION = """Sample AbsentMotion easing strings the way shared/cpp/easing.cpp evaluates them.
 
 Covers linear, cubicBezier, bounce, elastic, step, elasticStep and the
 reverse/local prefixes. cyclic and random are not ported and return None.
@@ -7,12 +7,11 @@ import argparse
 import json
 import math
 
-# Parameter counts the port needs. The engine reads at most eight numbers.
+
 NEEDED = {"cubicBezier": 4, "bounce": 2, "elastic": 4, "step": 2, "elasticStep": 2}
 
 
 def parse(text):
-    """Return (kind, params, reversed). Reject malformed curves before they reach MCP."""
     words = str(text or "").split()
     reverses, i = 0, 0
     while i < len(words) and words[i] in ("reverse", "local"):
@@ -105,7 +104,6 @@ def _step(length, smoothing, u):
 
 
 def progress(ease, u):
-    """Eased progress at time fraction u, or None for a curve this port lacks."""
     kind, p, back = parse(ease)
     if kind in ("cyclic", "random"):
         return None
@@ -116,7 +114,7 @@ def progress(ease, u):
     elif kind == "bounce":
         v = _bounce(p[0], p[1], u)
     elif kind == "elastic":
-        v = _elastic(p[0], p[2], p[3], u)   # second number is unused by the engine
+        v = _elastic(p[0], p[2], p[3], u)
     elif kind == "step":
         v = _step(p[0], p[1], u)
     elif kind == "elasticStep":
@@ -132,7 +130,6 @@ def progress(ease, u):
 
 
 def study(ease, frames, distance=1.0, settle=0.02):
-    """Per-frame positions of one A-to-B move and the landmarks an editor checks."""
     if type(frames) is not int or not 2 <= frames <= 2400:
         raise ValueError("use 2 to 2400 frame intervals")
     if not math.isfinite(distance) or not 0 < settle < 1:
@@ -152,7 +149,7 @@ def study(ease, frames, distance=1.0, settle=0.02):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description=DESCRIPTION)
     p.add_argument("easing", help='for example "bounce 0.3 0.6"')
     p.add_argument("frames", type=int)
     p.add_argument("--distance", type=float, default=1.0)

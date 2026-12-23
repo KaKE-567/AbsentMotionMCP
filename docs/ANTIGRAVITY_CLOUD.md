@@ -11,6 +11,10 @@ Use the two copy buttons for the hostname and key. Copying the key replaces the 
 
 The test build compiles cloudflared 2026.12.2 for Android using Go 1.27.5 and the NDK. The ARM64 compatDebug build needs -PamTest=true and ANDROID_NDK on Linux x86_64. The helper and notices are packaged in the APK. Quick Tunnels are experimental.
 
+### Transfer assets from the cloud
+
+The MCP build with asset_upload can stage images, sounds and fonts directly in Full Control. The project-scoped mode does not grant these capabilities. [Transfer commands and preset catalogue](../skills/absentmotion-mcp/references/cloud-library.md). A tool list without asset_upload means the session needs a newer app or a different permission level. Never copy tokens into a command.
+
 ### Switch projects in Full Control
 
 Use the same hostname and secret throughout the session. Refresh the tool list. Run these commands from the cloud checkout with HOST replaced by the hostname. Pick the requested project by its exact ID from the list. If the title matches several projects, resolve the ambiguity before opening one. Save pending edits before switching.
