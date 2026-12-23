@@ -185,8 +185,11 @@ def main():
     args = parser.parse_args()
     if args.mode == "phone":
         return phone(args)
-    if not re.fullmatch(HOST, args.host) and not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,62}\.(?:app\.)?lhr\.life", args.host):
-        raise ValueError("Use the exact temporary hostname without a scheme or path.")
+    import os
+    hosted = os.getenv("AM_HOSTED_HOST", "")
+    is_hosted = args.host == hosted and re.fullmatch(r"[a-z0-9][a-z0-9-]{0,62}\.onrender\.com", hosted)
+    if not is_hosted and not re.fullmatch(HOST, args.host) and not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,62}\.(?:app\.)?lhr\.life", args.host):
+        raise ValueError("Use the exact configured hostname without a scheme or path.")
     data = json.dumps(rpc(args.tool, json.loads(args.arguments)), allow_nan=False).encode()
     request = urllib.request.Request("https://" + args.host + "/mcp", data,
                                      {"Content-Type": "application/json", "Accept": "application/json"})

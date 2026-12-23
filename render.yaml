@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: absentmotion-relay
+    runtime: python
+    branch: hosted-mcp
+    plan: free
+    region: singapore
+    rootDir: hosted
+    buildCommand: pip install -r requirements.txt && python -m unittest -v
+    startCommand: python server.py
+    healthCheckPath: /health
+    envVars:
+      - key: DEVICE_KEY
+        generateValue: true
+      - key: MCP_KEY
+        generateValue: true
