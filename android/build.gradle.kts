@@ -267,6 +267,9 @@ abstract class BuildCloud : DefaultTask() {
     @get:InputFile
     abstract val script: RegularFileProperty
 
+    @get:InputFile
+    abstract val relaySource: RegularFileProperty
+
     @get:Input
     abstract val ndkPath: Property<String>
 
@@ -289,6 +292,7 @@ abstract class BuildCloud : DefaultTask() {
 if (testCopy && appAbi == "arm64-v8a" && providers.environmentVariable("ANDROID_NDK").isPresent) {
     val tunnel = tasks.register<BuildCloud>("buildCloudTunnel") {
         script.set(layout.projectDirectory.file("build-cloud.sh"))
+        relaySource.set(layout.projectDirectory.file("relay.go"))
         ndkPath.set(providers.environmentVariable("ANDROID_NDK"))
         binaries.set(layout.buildDirectory.dir("generated/amTunnel/jni"))
         notices.set(layout.buildDirectory.dir("generated/amTunnel/assets"))

@@ -103,6 +103,7 @@ object McpKeepAlive {
         if (!java.io.File(context.applicationInfo.nativeLibraryDir, "libamcloud.so").isFile) return
         var edit by remember { mutableStateOf(false) }
         var preview by remember { mutableStateOf(false) }
+        var relay by remember { mutableStateOf(false) }
         var full by remember { mutableStateOf(false) }
         val tunnel = PhoneTunnel.current
         var copied by remember(tunnel) { mutableStateOf(false) }
@@ -123,6 +124,11 @@ object McpKeepAlive {
                 if (PhoneTunnel.message == R.string.am_cloud_error && PhoneTunnel.lastFailure.isNotEmpty()) Text(PhoneTunnel.lastFailure, color = Am.HomeMid)
                 if (PhoneTunnel.message != 0) Text(stringResource(PhoneTunnel.message), color = Am.HomeMid)
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(relay, { relay = it })
+                    Text("Use localhost.run instead of Cloudflare", color = Am.Navy)
+                }
+                if (relay) Text("localhost.run handles HTTPS and can see your session key and project data. Use a test project.", color = Am.HomeMid)
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(full, { full = it })
                     Text(stringResource(R.string.am_cloud_full), color = Am.Navy)
                 }
@@ -138,7 +144,7 @@ object McpKeepAlive {
                 Button(onClick = {
                     val bridge = McpRuntime.currentBridge()
                     if (bridge == null) PhoneTunnel.message = R.string.am_cloud_error
-                    else if (PhoneTunnel.current == null) PhoneTunnel(context.applicationContext, edit, preview, full, bridge).begin()
+                    else if (PhoneTunnel.current == null) PhoneTunnel(context.applicationContext, edit, preview, full, relay, bridge).begin()
                     full = false
                     edit = false
                     preview = false
@@ -147,7 +153,7 @@ object McpKeepAlive {
                 if (tunnel.fullControl && tunnel.hostname.isNotEmpty()) Text(stringResource(R.string.am_cloud_full_active), color = Am.Navy)
                 Button(onClick = { PhoneTunnel.disconnect() }) { Text(stringResource(R.string.am_cloud_stop)) }
                 if (tunnel.hostname.isEmpty()) {
-                    Text(stringResource(R.string.am_cloud_connecting) + " (${tunnel.attempt}/2) · ${tunnel.seconds}s", color = Am.HomeMid)
+                    Text((if (tunnel.relay) "Connecting to localhost.run" else stringResource(R.string.am_cloud_connecting)) + " (${tunnel.attempt}/2) · ${tunnel.seconds}s", color = Am.HomeMid)
                     Text(tunnel.stage, color = Am.HomeMid)
                 } else {
                     Text(stringResource(if (tunnel.fullControl) R.string.am_cloud_full_ready else R.string.am_cloud_ready), color = Am.HomeMid)
@@ -178,7 +184,7 @@ object McpKeepAlive {
     }
 }
 
-private class PhoneTunnel(val app: Context, edit: Boolean, preview: Boolean, val fullControl: Boolean, bridge: McpBridge) {
+private class PhoneTunnel(val app: Context, edit: Boolean, preview: Boolean, val fullControl: Boolean, val relay: Boolean, bridge: McpBridge) {
     private val permission = CloudScope(edit, preview, fullControl)
     private val closed get() = !permission.active()
     val secret = McpServer.newToken() + McpServer.newToken()
@@ -232,10 +238,11 @@ private class PhoneTunnel(val app: Context, edit: Boolean, preview: Boolean, val
     @Synchronized
     private fun launchProcess(): Process? {
         if (closed) return null
-        val binary = java.io.File(app.applicationInfo.nativeLibraryDir, "libamcloud.so")
-        val builder = ProcessBuilder(binary.absolutePath, "tunnel", "--no-autoupdate",
+        val binary = java.io.File(app.applicationInfo.nativeLibraryDir, if (relay) "libamrelay.so" else "libamcloud.so")
+        val builder = if (relay) ProcessBuilder(binary.absolutePath, server.actualPort.toString())
+        else ProcessBuilder(binary.absolutePath, "tunnel", "--no-autoupdate",
             "--metrics", "127.0.0.1:0", "--url", "http://127.0.0.1:" + server.actualPort)
-        if (attempt == 2) builder.command().addAll(2, listOf("--protocol", "http2"))
+        if (!relay && attempt == 2) builder.command().addAll(2, listOf("--protocol", "http2"))
         builder.environment()["HOME"] = app.cacheDir.absolutePath
         builder.environment()["TMPDIR"] = app.cacheDir.absolutePath
         builder.environment()["GODEBUG"] = "netdns=cgo"
@@ -251,7 +258,6 @@ private class PhoneTunnel(val app: Context, edit: Boolean, preview: Boolean, val
         startAttempt()
     }
 
-    // Only the main thread changes attempts. Never rotate a published host.
     private fun failed(id: Int) {
         if (closed || current !== this || id != attempt) return
         if (hostname.isNotEmpty() || id >= 2) {
@@ -273,7 +279,7 @@ private class PhoneTunnel(val app: Context, edit: Boolean, preview: Boolean, val
     private fun startAttempt() {
         val id = attempt + 1
         attempt = id
-        stage = if (id == 2) "Retrying over HTTP/2" else "Starting tunnel"
+        stage = if (relay) "Opening SSH tunnel on port 22" else if (id == 2) "Retrying over HTTP/2" else "Starting tunnel"
         seconds = 75
         deadline = android.os.SystemClock.uptimeMillis() + 75000L
         main.post(tick)
@@ -289,14 +295,27 @@ private class PhoneTunnel(val app: Context, edit: Boolean, preview: Boolean, val
                     serverReady = true
                     launchProcess() ?: return@thread
                 }
-                report(id, "Waiting for a Cloudflare hostname")
+                report(id, if (relay) "Waiting for localhost.run hostname" else "Waiting for a Cloudflare hostname")
                 var checking = false
                 val pattern = Regex("""https://([a-z0-9-]+\.trycloudflare\.com)\b""")
+                val relayHost = Regex("""[a-z0-9][a-z0-9-]{0,62}\.(?:app\.)?lhr\.life""")
                 tunnel.inputStream.bufferedReader().useLines { lines ->
                     for (line in lines) {
                         if (closed) break
                         if (checking) continue
-                        val host = pattern.find(line)?.groupValues?.get(1) ?: continue
+                        val host = if (relay) {
+                            if (line.contains("host key mismatch")) report(id, "SSH host identity changed")
+                            if (line.contains("dial tcp")) report(id, "Cannot reach localhost.run on port 22")
+                            val event = runCatching { org.json.JSONObject(line) }.getOrNull() ?: continue
+                            if (event.optString("type") == "run.localhost.tunnel.denied") {
+                                report(id, "localhost.run refused the tunnel")
+                                break
+                            }
+                            if (event.optString("type") != "run.localhost.tunnel.registered") continue
+                            val address = event.optJSONObject("data")?.optString("address") ?: continue
+                            if (!relayHost.matches(address)) continue
+                            address
+                        } else pattern.find(line)?.groupValues?.get(1) ?: continue
                         checking = true
                         report(id, "Checking public DNS and HTTPS")
                         verify(tunnel, host, id)
@@ -310,7 +329,6 @@ private class PhoneTunnel(val app: Context, edit: Boolean, preview: Boolean, val
         }
     }
 
-    // Keep draining cloudflared logs while waiting for DNS and HTTPS.
     private fun verify(process: Process, host: String, id: Int) {
         kotlin.concurrent.thread(isDaemon = true, name = "AMCloudCheck") {
             while (!closed && process.isAlive) {
@@ -331,16 +349,14 @@ private class PhoneTunnel(val app: Context, edit: Boolean, preview: Boolean, val
         }
     }
 
-    // The cloud route rejects anonymous requests before dispatching any tool.
     private fun probe(host: String): String? {
         return try {
             val conn = java.net.URL("https://$host/mcp").openConnection() as java.net.HttpURLConnection
             try {
                 conn.instanceFollowRedirects = false
                 conn.useCaches = false
-                conn.connectTimeout = 4000
-                conn.readTimeout = 4000
-                // GET cannot dispatch a tool. Avoid streamed POST authentication retries.
+                conn.connectTimeout = if (relay) 9000 else 4000
+                conn.readTimeout = if (relay) 12000 else 4000
                 conn.requestMethod = "GET"
                 val status = conn.responseCode
                 if (status != 401) return "Public endpoint returned HTTP $status"

@@ -3,6 +3,7 @@ out=$1
 ndk=$2
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+cp "$(dirname "$0")/relay.go" "$work/relay.go"
 cd "$work"
 curl -fsSL --retry 3 https://dl.google.com/go/go1.27.5.linux-amd64.tar.gz -o go.tar.gz
 echo '174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91  go.tar.gz' | sha256sum -c -
@@ -18,10 +19,13 @@ export GOMODCACHE="$work/mod" GOCACHE="$work/cache"
 export GOFLAGS=-modcacherw
 mkdir -p "$out/jni/arm64-v8a" "$out/assets/cloudflared"
 "$GOROOT/bin/go" build -p 3 -mod=readonly -buildmode=pie -trimpath -ldflags="-s -w -X main.Version=2026.12.2" -o "$out/jni/arm64-v8a/libamcloud.so" ./cmd/cloudflared
+mkdir -p cmd/amrelay
+cp "$work/relay.go" cmd/amrelay/main.go
+"$GOROOT/bin/go" build -p 3 -mod=readonly -buildmode=pie -trimpath -ldflags="-s -w" -o "$out/jni/arm64-v8a/libamrelay.so" ./cmd/amrelay
 "$GOROOT/bin/go" mod verify
 cp LICENSE "$out/assets/cloudflared/LICENSE"
 cp "$GOROOT/LICENSE" "$out/assets/cloudflared/GO-LICENSE"
-"$GOROOT/bin/go" list -deps -mod=readonly -f '{{if .Module}}{{.Module.Dir}}{{end}}' ./cmd/cloudflared | sort -u > "$work/modules"
+"$GOROOT/bin/go" list -deps -mod=readonly -f '{{if .Module}}{{.Module.Dir}}{{end}}' ./cmd/cloudflared ./cmd/amrelay | sort -u > "$work/modules"
 while read -r dir; do
     [ -n "$dir" ] || continue
     for license in "$dir"/LICENSE* "$dir"/COPYING* "$dir"/NOTICE*; do
