@@ -10,6 +10,43 @@ from generate_keyframes import PRESETS, ROOT, frame_ms, generate, load
 
 
 class StudyTests(unittest.TestCase):
+    def test_spacing(self):
+        from spacing import sample
+        self.assertEqual(sample(-120, 6, [0,0,1,1])['stepPx'], [-20]*6)
+        move = sample(240, 12, [.32,0,.22,1])
+        self.assertEqual(move['peakIntervalEnd'], 4)
+        self.assertAlmostEqual(sum(move['stepPx']), 240, delta=.01)
+        self.assertGreater(max(sample(1, 24, [.2,1.6,.5,1])['positionPx']), 1)
+
+    def test_spacing_bad_input(self):
+        from spacing import sample
+        for args in [(20,0,[0]*4),(20,5,[1.1,0,1,1]),(20,5,[0,float('nan'),1,1])]:
+            with self.assertRaises(ValueError):
+                sample(*args)
+
+    def test_strip_indices(self):
+        from shot_strip import strip
+        for seq in [[2],[3,3],[2,1],[-1,0],[0,.5],list(range(25))]:
+            with self.assertRaises(ValueError):
+                strip(None, None, seq)
+
+    def test_strip_video(self):
+        import shutil, subprocess, struct
+        from shot_strip import strip
+        if not shutil.which("ffmpeg"):
+            self.skipTest("FFmpeg unavailable")
+        with tempfile.TemporaryDirectory() as folder:
+            src = Path(folder)/"test.mp4"
+            dest = Path(folder)/"strip.png"
+            subprocess.run(["ffmpeg","-v","error","-f","lavfi","-i","testsrc2=s=90x160:r=12:d=1",
+                            "-c:v","mpeg4",str(src)],check=True)
+            self.assertEqual(strip(src,dest,[0,4,11],2)["decodedFramesByRow"], [[0,4],[11]])
+            self.assertEqual(struct.unpack(">II",dest.read_bytes()[16:24]),(643,643))
+            with self.assertRaises(FileExistsError):
+                strip(src,dest,[0,1])
+            with self.assertRaises(ValueError):
+                strip(src,Path(folder)/"bad.png",[0,12])
+
     def test_sound_cues(self):
         import wave
         from sound_cues import render, RATE, VOICES

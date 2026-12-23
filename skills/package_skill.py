@@ -13,7 +13,7 @@ for path in paths:
     if path.endswith((".md",".py",".json")):
         manifest[path.split("/",1)[1]] = hashlib.sha256((folder/path).read_bytes()).hexdigest()
 (folder/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n",encoding="utf8")
-dest = folder.parent/"output"/"AbsentMotion-MCP-Skill-v6.4.zip"
+dest = folder.parent/"output"/"AbsentMotion-MCP-Skill-v7.0.zip"
 dest.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(dest, "w", compression=zipfile.ZIP_DEFLATED) as z:
     z.write(folder/"install.py", "__main__.py")

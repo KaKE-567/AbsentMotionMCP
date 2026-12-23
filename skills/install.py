@@ -65,9 +65,10 @@ def install(files, home, claude):
             target = stage/path
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
-        prior = dest/LESSONS
-        if prior.is_file() and not prior.is_symlink() and not prior.parent.is_symlink():
-            shutil.copyfile(prior, stage/LESSONS)
+        for note in (LESSONS, "memory/claude-local.md"):
+            prior = dest/note
+            if prior.is_file() and not prior.is_symlink() and not prior.parent.is_symlink():
+                shutil.copyfile(prior, stage/note)
         if dest.exists():
             archive = Path(tempfile.mkdtemp(prefix="am-backup-", dir=folder))
             backup = archive/NAME

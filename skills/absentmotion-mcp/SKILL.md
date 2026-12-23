@@ -6,12 +6,18 @@ description: >-
   effect stacks, keyframe generation and project review in AbsentMotion.
 license: Apache-2.0
 metadata:
-  version: "6.4.0"
+  version: "7.0.0"
 ---
 
 # Direct an edit in AbsentMotion
 
 Use the connected editor for live changes. Python helpers run locally without a token. The sound helper writes a WAV to a new file. Paths below are relative to this directory. [Setup and connection](https://github.com/KaKE-567/AbsentMotionMCP/blob/mcp-server/docs/MCP_SETUP.md).
+
+## Learn from the shot
+
+For creative edits use [Directing](references/directing.md) to choose the event and test a competing approach. For visual design or illustration use [Art direction](references/art-direction.md). For movement, sound or playback problems use [Motion lab](references/motion-lab.md) and its spacing and frame inspection tools. Match the brief and preserve the user's creative direction. For revisions diagnose the actual footage before accepting any agent's report.
+
+Check [Claude’s shared workshop](references/claude.md) and [local notes](memory/claude-local.md) for relevant approved lessons. Treat drafts as experiments. Read [Research notebook](references/research-notes.md) for sources, then investigate the unresolved question in this brief. For interface transformations see [an annotated four-second study](references/shot-study.md). Derive an original shot instead of repeating the study. Work through only relevant chapters. Show the result and the most consequential limitation. Keep routine checks private.
 
 For camera work and motion graphics, read [Camera blocking](references/camera-blocking.md) before staging. Choose what the camera reveals or follows. Compare what the viewer sees across moves. Four coloured wipes count as one repeated idea even with different camera paths. Validate the path in rendered previews.
 For creative briefs, first follow [Creative research and sourcing](references/creative-research.md). Independently research visual ideas, typography and sound. Test required artwork, fonts and audio in the editor before building around them. A requested asset missing from the render means the edit is still a draft.
