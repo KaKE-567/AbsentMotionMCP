@@ -1,0 +1,67 @@
+name: Relay check
+on:
+  push:
+    branches: [mcp-relay-check]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build relay and test synthetic HTTPS
+        run: |
+          set -eu
+          mkdir /tmp/relay
+          cp android/relay.go /tmp/relay
+          cd /tmp/relay
+          go mod init relay
+          go get golang.org/x/crypto/ssh@latest
+          go build -o relay relay.go
+          python3 - <<'PY'
+          import http.server, threading, subprocess, time, re, secrets, urllib.request, urllib.error
+          marker=secrets.token_hex(16)
+          class Handler(http.server.BaseHTTPRequestHandler):
+              def do_GET(self):
+                  self.send_response(401)
+                  self.end_headers()
+                  self.wfile.write(b'{"code":-32001}')
+              def do_POST(self):
+                  ok=self.path=='/mcp' and self.headers.get('Authorization')=='Bearer dummy' and self.rfile.read(int(self.headers.get('Content-Length',0)))==b'{}'
+                  self.send_response(200 if ok else 400)
+                  self.end_headers()
+                  if ok: self.wfile.write(marker.encode())
+          server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          with open('output','w') as f:
+              p=subprocess.Popen(['./relay',str(server.server_port)],stdout=f,stderr=f)
+          try:
+              for i in range(35):
+                  time.sleep(1)
+                  data=open('output').read()
+                  m=re.search(r'https://([a-z0-9-]+\.lhr\.life)\b',data)
+                  if m: break
+                  if p.poll() is not None: break
+              if not m: raise RuntimeError('No URL '+data[-800:])
+              url='https://'+m[1]+'/mcp'
+              for i in range(5):
+                  try:
+                      try: urllib.request.urlopen(url,timeout=6)
+                      except urllib.error.HTTPError as e:
+                          assert e.code==401 and b'-32001' in e.read()
+                      else: raise ValueError('unexpected GET')
+                      req=urllib.request.Request(url,data=b'{}',headers={'Authorization':'Bearer dummy','Content-Type':'application/json'})
+                      assert urllib.request.urlopen(req,timeout=6).read()==marker.encode()
+                      print('PASS public GET 401 and authenticated POST echo')
+                      break
+                  except Exception as e:
+                      print(type(e).__name__,str(e))
+                      if i==4: raise
+                      time.sleep(3)
+          finally:
+              p.terminate()
+              p.wait()
+          PY
