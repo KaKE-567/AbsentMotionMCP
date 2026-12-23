@@ -22,7 +22,7 @@ jobs:
           go get golang.org/x/crypto/ssh@v0.62.0
           go build -o relay relay.go
           python3 - <<'PY'
-          import http.server, threading, subprocess, time, re, secrets, urllib.request, urllib.error
+          import json, http.server, threading, subprocess, time, re, secrets, urllib.request, urllib.error
           marker=secrets.token_hex(16)
           class Handler(http.server.BaseHTTPRequestHandler):
               def do_GET(self):
@@ -43,7 +43,10 @@ jobs:
                   time.sleep(1)
                   data=open('output').read()
                   m=re.search(r'(?<![a-z0-9.-])([a-z0-9-]+\.(?:app\.)?lhr\.life)\b',data)
-                  if m: break
+                  if m:
+                      event=next(e for e in map(json.loads,(x for x in data.splitlines() if x.startswith('{'))) if e['type']=='run.localhost.tunnel.registered')
+                      assert event['data']['address']==m[1]
+                      break
                   if p.poll() is not None or 'tunnel.denied' in data: break
               if not m: raise RuntimeError('No URL '+data[-800:])
               url='https://'+m[1]+'/mcp'

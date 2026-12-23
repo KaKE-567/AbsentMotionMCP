@@ -28,7 +28,7 @@ func main() {
  defer client.Close()
  log.Print("authenticated")
  incoming := client.HandleChannelOpen("forwarded-tcpip")
- ok, err := client.SendRequest("tcpip-forward",true,ssh.Marshal(struct{Address string; Port uint32}{"localhost",80}))
+ ok, _, err := client.SendRequest("tcpip-forward",true,ssh.Marshal(struct{Address string; Port uint32}{"localhost",80}))
  if err != nil || !ok { log.Fatal("port request rejected") }
  log.Print("forwarded")
  channel, requests, err := client.OpenChannel("session", nil)
