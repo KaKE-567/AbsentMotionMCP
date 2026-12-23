@@ -11,6 +11,60 @@ from generate_keyframes import PRESETS, ROOT, frame_ms, generate, load
 
 
 class StudyTests(unittest.TestCase):
+    def test_lens_orientation(self):
+        from fov_lens import lens
+        p = lens(50,1080,1920)
+        self.assertEqual(p["cameraFov"],p["verticalDeg"])
+        self.assertAlmostEqual(p["horizontalDeg"],22.89519,4)
+        self.assertAlmostEqual(p["fitZ"],-1920*50/36)
+        self.assertEqual(lens(50,1920,1080)["horizontalDeg"],p["cameraFov"])
+        with self.assertRaises(ValueError):
+            lens(0,1080,1920)
+
+    def test_type_roles(self):
+        from type_scale import scale
+        t = scale(14,1.25,"Add dusk mode",60)
+        self.assertEqual(t["editorSize"]["headline"],27.344)
+        self.assertEqual(t["suggestedSettledFrames"],50)
+        self.assertGreater(scale(14,1.25,"Long phrase " * 8,60)["suggestedSettledFrames"],50)
+        with self.assertRaises(ValueError):
+            scale(14,1,"Title",60)
+
+    def test_velocity_join(self):
+        from velocity_match import match
+        x,y = match(100,10,240,12,.7,.7)["firstHandle"]
+        self.assertAlmostEqual(y/x*240/12,10)
+        self.assertLess(match(100,10,-240,12,.7,.7)["entrySlope"],0)
+        with self.assertRaises(ValueError):
+            match(100,10,240,12,1,1)
+
+    def test_spring_damping(self):
+        from spring_keys import plan
+        args = ("201","scale",28,14,[.92,.92],[1,1])
+        p = plan(*args,.85,14)
+        self.assertTrue(p["arguments"]["dryRun"])
+        self.assertAlmostEqual(p["notes"]["analyticOvershootPercent"],.629,3)
+        self.assertLessEqual(p["notes"]["overshootPercent"],.63)
+        self.assertEqual(plan(*args,1,14)["notes"]["analyticOvershootPercent"],0)
+        with self.assertRaises(ValueError):
+            plan(*args,.7,80)
+
+    def test_value_matte(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Pillow required")
+        from value_check import inspect
+        with tempfile.TemporaryDirectory() as d:
+            src,gray = Path(d)/"input.png",Path(d)/"gray.png"
+            im = Image.new("RGBA",(2,1))
+            im.putpixel((0,0),(0,0,0,255))
+            im.save(src)
+            self.assertEqual(inspect(src,gray=gray)["darkToLightPercent"],[50,0,0,50])
+            self.assertEqual(inspect(src,matte="#000000")["nearBlackPercent"],100)
+            with self.assertRaises(FileExistsError):
+                inspect(src,gray=gray)
+
     def test_asset_transfer(self):
         import base64, hashlib
         from transfer_asset import CHUNK, transfer, place
