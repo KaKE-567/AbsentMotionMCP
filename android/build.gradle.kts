@@ -14,6 +14,7 @@ val appAbi = providers.gradleProperty("amAbi").getOrElse("arm64-v8a")
 require(appAbi in setOf("arm64-v8a", "x86_64")) { "amAbi must be arm64-v8a or x86_64, not $appAbi" }
 val toolVerificationOff = providers.gradleProperty("toolVerificationOff").orNull == "true"
 val testCopy = providers.gradleProperty("amTest").orNull == "true"
+val mcpBuild = testCopy && providers.gradleProperty("mcpInstall").orNull == "true"
 val testerBuild = providers.gradleProperty("testerBuild").orNull == "true"
 require(!(testerBuild && testCopy)) { "testerBuild and amTest are separate apps: pick one" }
 val testModels = providers.gradleProperty("amTestModels").orNull?.takeIf { testCopy }
@@ -37,12 +38,13 @@ android {
     ndkVersion = "30.0.16248370"
 
     defaultConfig {
-        applicationId = if (testCopy) "app.absentmotion.test" else if (testerBuild) "app.absentmotion.tester" else "app.absentmotion"
+        applicationId = if (mcpBuild) "app.absentmotion.mcp" else if (testCopy) "app.absentmotion.test" else if (testerBuild) "app.absentmotion.tester" else "app.absentmotion"
         if (testCopy) versionNameSuffix = "-test"
-        manifestPlaceholders["appLabel"] = if (testCopy) "AbsentMotion Test" else if (testerBuild) "AbsentMotion Tester" else "AbsentMotion"
+        manifestPlaceholders["appLabel"] = if (mcpBuild) "AbsentMotion MCP" else if (testCopy) "AbsentMotion Test" else if (testerBuild) "AbsentMotion Tester" else "AbsentMotion"
         minSdk = 33
         targetSdk = 37
-        versionCode = appVersion.getProperty("versionCode").toInt()
+        versionCode = if (mcpBuild) 1000000 + providers.environmentVariable("GITHUB_RUN_NUMBER").orNull.orEmpty().toIntOrNull().let { it ?: 0 }
+            else appVersion.getProperty("versionCode").toInt()
         versionName = appVersion.getProperty("versionName")
         buildConfigField("boolean", "COMPATIBLE", "false")
         buildConfigField("boolean", "TOOL_VERIFY_OFF", "false")

@@ -11,7 +11,7 @@ class CloudScope(edit: Boolean, preview: Boolean, private val fullControl: Boole
 
     private var project: String? = null
     private val allowed = if (fullControl) McpTools.all.map { it.name }.toSet() else buildSet {
-        addAll(listOf("project_info", "layers_list", "layer_info", "shapes_list", "effects_list", "animations_list", "transitions_list"))
+        addAll(listOf("project_info", "layers_list", "layer_info", "shapes_list", "effects_list", "animations_list", "transitions_list", "motion_presets", "motion_plan"))
         if (preview) add("frame_preview")
         if (edit) addAll(listOf(
             "text_add", "text_update", "shape_add", "layer_update", "layer_fit", "layer_duplicate",

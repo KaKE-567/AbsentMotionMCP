@@ -46,9 +46,36 @@ jobs:
           echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
       - name: Build Skia
         run: tools/build_skia.sh compat
-      - name: Build the test-copy debug APK
-        run: ./gradlew -PamTest=true :app:assembleCompatDebug --no-daemon --stacktrace
+      - name: Build AbsentMotion MCP alongside the legacy test copy
+        run: ./gradlew -PamTest=true -PmcpInstall=true :app:assembleCompatDebug --no-daemon --stacktrace
+      - name: Verify APK identity and signer
+        env:
+          SIGNER: ${{ secrets.MCP_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.MCP_KEYSTORE_PASSWORD }}
+        run: |
+          set -eu
+          set -- android/build/outputs/apk/compat/debug/*.apk
+          test "$#" = 1
+          apk="$1"
+          tools="$ANDROID_HOME/build-tools/37.0.0"
+          mkdir -p /tmp/mcp-output
+          if [ -n "$SIGNER" ]; then
+            test -n "$STORE_PASSWORD"
+            umask 077
+            keystore=$(mktemp)
+            trap 'rm -f "$keystore"' EXIT
+            printf '%s' "$SIGNER" | base64 -d > "$keystore"
+            "$tools/apksigner" sign --ks "$keystore" --ks-key-alias mcp --ks-pass env:STORE_PASSWORD --key-pass env:STORE_PASSWORD --out /tmp/mcp-output/AbsentMotion-MCP.apk "$apk"
+          else
+            echo "::warning::No persistent signer configured. This preview has a temporary certificate."
+            cp "$apk" /tmp/mcp-output/AbsentMotion-MCP-preview.apk
+          fi
+          set -- /tmp/mcp-output/*.apk
+          "$tools/aapt" dump badging "$1" | head -1 > /tmp/mcp-output/package.txt
+          grep -F "name='app.absentmotion.mcp'" /tmp/mcp-output/package.txt
+          "$tools/apksigner" verify --print-certs "$1" > /tmp/mcp-output/certificate.txt
+          cat /tmp/mcp-output/certificate.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: absentmotion-test-compat-debug-apk
-          path: android/build/outputs/apk/compat/debug/*.apk
+          name: absentmotion-mcp-arm64
+          path: /tmp/mcp-output/

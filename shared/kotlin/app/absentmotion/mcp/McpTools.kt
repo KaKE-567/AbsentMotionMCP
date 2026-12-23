@@ -35,7 +35,7 @@ class McpTools(private val bridge: McpBridge) {
 
     companion object {
         internal val all by lazy {
-            ProjectTools.all + EditTools.all + MotionTools.all + TimelineTools.all + PreviewTools.all + ExportTools.all
+            ProjectTools.all + EditTools.all + MotionTools.all + TimelineTools.all + PreviewTools.all + ExportTools.all + AssetTools.all + RigTools.all
         }
 
         fun need(condition: Boolean, message: String) {
