@@ -6,7 +6,9 @@
 
 > **MCP edition** · Branch `mcp-server`
 >
-> This fork lets an MCP client drive AbsentMotion on Android or desktop. The upstream download buttons below lead to the original editor. For this fork, get the test APK from the [APK workflow](https://github.com/KaKE-567/AbsentMotionMCP/actions/workflows/apk.yml?query=branch%3Amcp-server).
+> This fork lets an MCP client drive AbsentMotion on Android or desktop. The upstream download buttons below lead to the original editor. For this fork, get the separate AbsentMotion MCP APK from the [APK workflow](https://github.com/KaKE-567/AbsentMotionMCP/actions/workflows/apk.yml?query=branch%3Amcp-server).
+>
+> Keep earlier AbsentMotion Test installations. [Read the signing and backup instructions](docs/MCP_SETUP.md) before installing. [Cloud asset transfer and 13 editable camera, transition, type and effect presets](skills/absentmotion-mcp/references/cloud-library.md).
 >
 > [Connect Codex, Gemini CLI or Claude Code](docs/MCP_SETUP.md) · [Complete skill](skills/absentmotion-mcp/SKILL.md) · [Editing guide](docs/MCP_SKILL.md) · [Termux connection check and motion demo](examples/mcp_motion.py)
 
