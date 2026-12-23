@@ -410,8 +410,6 @@ private fun Page(
                             Column(Modifier.padding(vertical = 4.dp)) {
                                 SwitchRow(stringResource(R.string.update_check_on_open), settings.autoUpdateCheck, enabled = true) { settings.chooseUpdates(it) }
                                 Divider(16.dp)
-                                UnsignedToolsRow(settings)
-                                Divider(16.dp)
                                 McpSettingsRows(settings)
                             }
                         }
