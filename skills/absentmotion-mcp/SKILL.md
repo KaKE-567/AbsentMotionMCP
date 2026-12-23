@@ -6,7 +6,7 @@ description: >-
   effect stacks, keyframe generation and project review in AbsentMotion.
 license: Apache-2.0
 metadata:
-  version: "8.0.0-preview.1"
+  version: "8.0.0-preview.2"
 ---
 
 # Direct an edit in AbsentMotion
@@ -18,6 +18,8 @@ For cloud files or reusable animation, open [Direct assets and reusable motion](
 For text reveals, pivots, draw-on strokes, blur, echo, repeaters or along-path animation, consult [Native effects](references/native-effects.md) before building manual layers. For springs, proportional zooms, handheld movement, colour transitions, speed ramps and export checks, use [Motion tools](references/motion-tools.md). Inspect the chosen method in the editor. These are options, never a list of effects to apply to every shot.
 
 ## Learn from the shot
+
+For animation, use [Advanced direction](references/advanced-direction.md) before keyframing. Start with the visible consequence, compare a locked view with a motivated move, then check spacing at the actual contact. Use only the relevant sections for target tracking, follow-through, phrase timing, transitions and render review.
 
 When a technically clean edit feels flat, use [Kimi’s craft review](references/kimi.md). Choose one visible failure, change one cause, then compare the same rendered interval. Keep engineering comparisons separate from the finished film.
 
