@@ -225,6 +225,11 @@ class McpServer(
         return result == 0
     }
 
+    internal fun hostedCall(request: JSONObject): JSONObject? {
+        if (cloud?.active() != true || request.optString("jsonrpc") != "2.0") return null
+        return handle(request)
+    }
+
     private fun handle(request: JSONObject): JSONObject? = try {
         val id = request.opt("id")?.takeIf { it != JSONObject.NULL }
         when (request.optString("method")) {

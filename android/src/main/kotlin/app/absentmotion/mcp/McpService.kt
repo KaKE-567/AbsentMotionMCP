@@ -103,6 +103,9 @@ object McpKeepAlive {
         if (!java.io.File(context.applicationInfo.nativeLibraryDir, "libamcloud.so").isFile) return
         var edit by remember { mutableStateOf(false) }
         var preview by remember { mutableStateOf(false) }
+        var saved by remember { mutableStateOf(HostedKey.exists(context)) }
+        var hosted by remember { mutableStateOf(saved) }
+        var deviceInput by remember { mutableStateOf("") }
         var relay by remember { mutableStateOf(false) }
         var full by remember { mutableStateOf(false) }
         val tunnel = PhoneTunnel.current
@@ -120,14 +123,36 @@ object McpKeepAlive {
         Column(Modifier.padding(16.dp)) {
             Text(stringResource(R.string.am_cloud_title), color = Am.Navy)
             if (tunnel == null) {
-                Text(stringResource(R.string.am_cloud_note), color = Am.HomeMid)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(hosted, { hosted = it })
+                    Text("Hosted MCP · Render", color = Am.Navy)
+                }
+                if (hosted) {
+                    Text(HostedLink.HOST, color = Am.HomeMid)
+                    Text("This server can access enabled tools. Use only your own Render device key.", color = Am.HomeMid)
+                    if (saved) {
+                        Button(onClick = {
+                            runCatching { HostedKey.forget(context) }
+                            saved = HostedKey.exists(context)
+                            deviceInput = ""
+                        }) { Text("Forget device key") }
+                    } else {
+                        androidx.compose.material3.OutlinedTextField(
+                            value = deviceInput, onValueChange = { deviceInput = it.trim().take(512) },
+                            singleLine = true, label = { Text("DEVICE_KEY") },
+                            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                                keyboardType = androidx.compose.ui.text.input.KeyboardType.Password)
+                        )
+                    }
+                } else Text(stringResource(R.string.am_cloud_note), color = Am.HomeMid)
                 if (PhoneTunnel.message == R.string.am_cloud_error && PhoneTunnel.lastFailure.isNotEmpty()) Text(PhoneTunnel.lastFailure, color = Am.HomeMid)
                 if (PhoneTunnel.message != 0) Text(stringResource(PhoneTunnel.message), color = Am.HomeMid)
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                if (!hosted) Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(relay, { relay = it })
                     Text("Use localhost.run instead of Cloudflare", color = Am.Navy)
                 }
-                if (relay) Text("localhost.run handles HTTPS and can see your session key and project data. Use a test project.", color = Am.HomeMid)
+                if (!hosted && relay) Text("localhost.run handles HTTPS and can see your session key and project data. Use a test project.", color = Am.HomeMid)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(full, { full = it })
                     Text(stringResource(R.string.am_cloud_full), color = Am.Navy)
@@ -144,7 +169,17 @@ object McpKeepAlive {
                 Button(onClick = {
                     val bridge = McpRuntime.currentBridge()
                     if (bridge == null) PhoneTunnel.message = R.string.am_cloud_error
-                    else if (PhoneTunnel.current == null) PhoneTunnel(context.applicationContext, edit, preview, full, relay, bridge).begin()
+                    else if (PhoneTunnel.current == null) {
+                        val key = if (hosted) runCatching { HostedKey.resolve(context, deviceInput) }.getOrNull() else null
+                        if (hosted && key == null) {
+                            PhoneTunnel.lastFailure = "Enter a valid DEVICE_KEY or forget and replace the saved key."
+                            PhoneTunnel.message = R.string.am_cloud_error
+                        } else {
+                            if (hosted) saved = true
+                            deviceInput = ""
+                            PhoneTunnel(context.applicationContext, edit, preview, full, relay && !hosted, key, bridge).begin()
+                        }
+                    }
                     full = false
                     edit = false
                     preview = false
@@ -152,7 +187,10 @@ object McpKeepAlive {
             } else {
                 if (tunnel.fullControl && tunnel.hostname.isNotEmpty()) Text(stringResource(R.string.am_cloud_full_active), color = Am.Navy)
                 Button(onClick = { PhoneTunnel.disconnect() }) { Text(stringResource(R.string.am_cloud_stop)) }
-                if (tunnel.hostname.isEmpty()) {
+                if (tunnel.hosted) {
+                    Text(tunnel.stage, color = Am.HomeMid)
+                    Text(HostedLink.HOST, color = Am.Navy)
+                } else if (tunnel.hostname.isEmpty()) {
                     Text((if (tunnel.relay) "Connecting to localhost.run" else stringResource(R.string.am_cloud_connecting)) + " (${tunnel.attempt}/2) · ${tunnel.seconds}s", color = Am.HomeMid)
                     Text(tunnel.stage, color = Am.HomeMid)
                 } else {
@@ -184,7 +222,7 @@ object McpKeepAlive {
     }
 }
 
-private class PhoneTunnel(val app: Context, edit: Boolean, preview: Boolean, val fullControl: Boolean, val relay: Boolean, bridge: McpBridge) {
+private class PhoneTunnel(val app: Context, edit: Boolean, preview: Boolean, val fullControl: Boolean, val relay: Boolean, deviceKey: String?, bridge: McpBridge) {
     private val permission = CloudScope(edit, preview, fullControl)
     private val closed get() = !permission.active()
     val secret = McpServer.newToken() + McpServer.newToken()
@@ -202,6 +240,16 @@ private class PhoneTunnel(val app: Context, edit: Boolean, preview: Boolean, val
             if (closed || current !== this@PhoneTunnel || hostname.isNotEmpty()) return
             seconds = ((deadline - android.os.SystemClock.uptimeMillis() + 999) / 1000).toInt().coerceIn(0, 75)
             if (seconds > 0) main.postDelayed(this, 1000L)
+        }
+    }
+    val hosted = deviceKey != null
+    private val link = deviceKey?.let { key ->
+        HostedLink(server, key) { detail, connected, failed ->
+            if (!closed && current === this) {
+                stage = detail
+                hostname = if (connected) HostedLink.HOST else ""
+                if (failed) finish(R.string.am_cloud_error)
+            }
         }
     }
     private val startupTimeout = Runnable { failed(attempt) }
@@ -227,6 +275,7 @@ private class PhoneTunnel(val app: Context, edit: Boolean, preview: Boolean, val
     @Synchronized
     fun close() {
         permission.stop()
+        link?.stop()
         if (current === this) current = null
         main.removeCallbacks(startupTimeout)
         main.removeCallbacks(tick)
@@ -255,7 +304,7 @@ private class PhoneTunnel(val app: Context, edit: Boolean, preview: Boolean, val
         current = this
         McpKeepAlive.start(app, 0)
         if (closed) return
-        startAttempt()
+        if (link != null) link.open() else startAttempt()
     }
 
     private fun failed(id: Int) {
