@@ -21,10 +21,6 @@ jobs:
           go mod init relay
           go get golang.org/x/crypto/ssh@v0.62.0
           go build -o relay relay.go
-          ssh-keyscan -T 8 -t ed25519 localhost.run > keys || true
-          if ssh-keygen -lf keys | grep -F 'SHA256:pG6qrBxubYfWa1Zadu/V0NUgjEDiBds/7e2xzte/QNM'; then
-            timeout 10 ssh -o UserKnownHostsFile=keys -o StrictHostKeyChecking=yes -o BatchMode=yes -R 80:localhost:1 nokey@localhost.run -- --output json || true
-          fi
           python3 - <<'PY'
           import http.server, threading, subprocess, time, re, secrets, urllib.request, urllib.error
           marker=secrets.token_hex(16)
@@ -46,7 +42,7 @@ jobs:
               for i in range(35):
                   time.sleep(1)
                   data=open('output').read()
-                  m=re.search(r'([a-z0-9-]+\.lhr\.life)\b',data)
+                  m=re.search(r'(?<![a-z0-9.-])([a-z0-9-]+\.(?:app\.)?lhr\.life)\b',data)
                   if m: break
                   if p.poll() is not None: break
               if not m: raise RuntimeError('No URL '+data[-800:])

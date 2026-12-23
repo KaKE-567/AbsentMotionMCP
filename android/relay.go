@@ -31,12 +31,13 @@ func main() {
  if err != nil { log.Fatal(err) }
  defer listener.Close()
  log.Print("forwarded")
- session, err := client.NewSession()
+ channel, requests, err := client.OpenChannel("session", nil)
  if err != nil { log.Fatal(err) }
- session.Stdout, session.Stderr = os.Stdout, os.Stderr
- if err = session.Start("--output json"); err != nil { log.Fatal(err) }
- log.Print("session started")
- go func() { session.Wait(); client.Close() }()
+ go ssh.DiscardRequests(requests)
+ go io.Copy(os.Stderr, channel.Stderr())
+ go func(){ io.Copy(os.Stdout,channel); client.Close() }()
+ _, err = channel.SendRequest("exec",false,ssh.Marshal(struct{Command string}{"--output json"}))
+ if err != nil { log.Fatal(err) }
  go func() {
   for range time.Tick(25*time.Second) {
    if _,_,err := client.SendRequest("keepalive@openssh.com",true,nil); err != nil { client.Close(); return }
