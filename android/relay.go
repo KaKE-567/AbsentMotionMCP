@@ -15,7 +15,7 @@ func main() {
  port, err := strconv.Atoi(os.Args[1])
  if err != nil || port < 1 || port > 65535 { log.Fatal("invalid port") }
  cfg := &ssh.ClientConfig{
-  BannerCallback: ssh.BannerDisplayStderr(), User: "nokey", Timeout: 12*time.Second,
+  User: "nokey", Timeout: 12*time.Second,
   HostKeyAlgorithms: []string{ssh.KeyAlgoED25519},
   HostKeyCallback: func(_ string, _ net.Addr, k ssh.PublicKey) error {
    if ssh.FingerprintSHA256(k) != "SHA256:pG6qrBxubYfWa1Zadu/V0NUgjEDiBds/7e2xzte/QNM" { return fmt.Errorf("host key mismatch") }
@@ -27,9 +27,9 @@ func main() {
  if err != nil { log.Fatal(err) }
  defer client.Close()
  log.Print("authenticated")
- listener, err := client.Listen("tcp", "127.0.0.1:80")
- if err != nil { log.Fatal(err) }
- defer listener.Close()
+ incoming := client.HandleChannelOpen("forwarded-tcpip")
+ ok, err := client.SendRequest("tcpip-forward",true,ssh.Marshal(struct{Address string; Port uint32}{"localhost",80}))
+ if err != nil || !ok { log.Fatal("port request rejected") }
  log.Print("forwarded")
  channel, requests, err := client.OpenChannel("session", nil)
  if err != nil { log.Fatal(err) }
@@ -44,11 +44,12 @@ func main() {
   }
  }()
  slots := make(chan struct{}, 16)
- for {
-  remote, err := listener.Accept()
-  if err != nil { return }
+ for request := range incoming {
+  remote, reqs, err := request.Accept()
+  if err != nil { continue }
+  go ssh.DiscardRequests(reqs)
   select { case slots <- struct{}{}: default: remote.Close(); continue }
-  go func(r net.Conn) {
+  go func(r ssh.Channel) {
    defer func(){ <-slots }()
    defer r.Close()
    local, err := net.DialTimeout("tcp",net.JoinHostPort("127.0.0.1",strconv.Itoa(port)),3*time.Second)

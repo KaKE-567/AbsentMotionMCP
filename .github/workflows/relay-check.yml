@@ -44,10 +44,10 @@ jobs:
                   data=open('output').read()
                   m=re.search(r'(?<![a-z0-9.-])([a-z0-9-]+\.(?:app\.)?lhr\.life)\b',data)
                   if m: break
-                  if p.poll() is not None: break
+                  if p.poll() is not None or 'tunnel.denied' in data: break
               if not m: raise RuntimeError('No URL '+data[-800:])
               url='https://'+m[1]+'/mcp'
-              for i in range(5):
+              for i in range(4):
                   try:
                       try: urllib.request.urlopen(url,timeout=6)
                       except urllib.error.HTTPError as e:
@@ -59,7 +59,7 @@ jobs:
                       break
                   except Exception as e:
                       print(type(e).__name__,str(e))
-                      if i==4: raise
+                      if i==3: raise
                       time.sleep(3)
           finally:
               p.terminate()
