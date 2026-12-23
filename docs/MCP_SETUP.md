@@ -53,7 +53,7 @@ python3 "$HOME/install-absentmotion.py" &&
 python3 "$HOME/.agents/skills/absentmotion-mcp/scripts/selftest.py"
 ```
 
-Alternatively, run `python3 skills/install.py` from the repository or `python3 AbsentMotion-MCP-Skill-v7.3.zip` from the folder containing the offline archive. Choose one method. The installer backs up an existing package outside the discovery directory and preserves the editing lessons and private Claude notes in the same installation. Custom changes to other files remain in the backup. The standalone guide remains available for older clients.
+Alternatively, run `python3 skills/install.py` from the repository or `python3 AbsentMotion-MCP-Skill-v8.0-preview.1.zip` from the folder containing the offline archive. Choose one method. The installer backs up an existing package outside the discovery directory and preserves the editing lessons and private Claude notes in the same installation. Custom changes to other files remain in the backup. The standalone guide remains available for older clients.
 
 Restart the client and look for `absentmotion-mcp`. In Gemini CLI check `/skills list`. Open the [local example](../skills/absentmotion-mcp/references/scripts.md) for a dry run. Each model still needs a client that can call the server and pass through images to inspect previews. Never put the server token into the package.
 

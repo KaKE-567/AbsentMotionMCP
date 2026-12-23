@@ -4,6 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from test_motion_tools import WorkshopTests
+from tests.test_v8_utils import DeckTests
 from analyze_xml import analyze
 from evaluate_edit import evaluate
 from review_motion import review

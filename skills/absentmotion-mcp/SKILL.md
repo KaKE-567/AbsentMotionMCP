@@ -6,7 +6,7 @@ description: >-
   effect stacks, keyframe generation and project review in AbsentMotion.
 license: Apache-2.0
 metadata:
-  version: "7.3.0"
+  version: "8.0.0-preview.1"
 ---
 
 # Direct an edit in AbsentMotion
@@ -20,6 +20,8 @@ For text reveals, pivots, draw-on strokes, blur, echo, repeaters or along-path a
 ## Learn from the shot
 
 When a technically clean edit feels flat, use [Kimi’s craft review](references/kimi.md). Choose one visible failure, change one cause, then compare the same rendered interval. Keep engineering comparisons separate from the finished film.
+
+For open creative briefs, read [Kimi V8](references/kimi-v8.md) and run `python3 scripts/concept_cards.py "your brief" --count 12`. Develop three different actions and compare two small reversible studies before committing. Respect a supplied direction or a narrow repair request.
 
 For creative edits use [Directing](references/directing.md) to choose the event and test a competing approach. For visual design or illustration use [Art direction](references/art-direction.md). For movement, sound or playback problems use [Motion lab](references/motion-lab.md) and its spacing and frame inspection tools. Match the brief and preserve the user's creative direction. For revisions diagnose the actual footage before accepting any agent's report.
 
@@ -45,6 +47,7 @@ For open-ended creative requests like “make something cool”, read [Direct a 
 
 | Editing need | Local reference |
 | --- | --- |
+| Original concepts, visual direction and critique | [Kimi V8](references/kimi-v8.md) · [Research library](references/creative-research-library.md) · [Critique](references/visual-critique.md) |
 | Arguments, tool names and recovery | [Tool map](references/tools.md) |
 | A supplied XML, paired render or precedent | [Seven studies](examples/analyzed-projects/README.md) and [XML workflow](references/xml.md) |
 | AMV, hit, camera recoil, shot rhythm | [Anime editing](references/anime-editing.md) |
