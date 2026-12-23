@@ -145,7 +145,7 @@ object McpKeepAlive {
             } else {
                 if (tunnel.fullControl) Text(stringResource(R.string.am_cloud_full_active), color = Am.Navy)
                 Button(onClick = { PhoneTunnel.disconnect() }) { Text(stringResource(R.string.am_cloud_stop)) }
-                if (tunnel.hostname.isEmpty()) Text(stringResource(R.string.am_cloud_connecting), color = Am.HomeMid)
+                if (tunnel.hostname.isEmpty()) Text(stringResource(R.string.am_cloud_connecting) + " (${tunnel.attempt}/2)", color = Am.HomeMid)
                 else {
                     Text(stringResource(if (tunnel.fullControl) R.string.am_cloud_full_ready else R.string.am_cloud_ready), color = Am.HomeMid)
                     Text(tunnel.hostname, color = Am.Navy)
@@ -181,7 +181,9 @@ private class PhoneTunnel(val app: Context, edit: Boolean, preview: Boolean, val
     val secret = McpServer.newToken() + McpServer.newToken()
     private val server = McpServer(0, secret, McpMethods(McpTools(bridge)), permission)
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
-    private val startupTimeout = Runnable { if (hostname.isEmpty()) finish(R.string.am_cloud_error) }
+    var attempt by mutableStateOf(0)
+        private set
+    private val startupTimeout = Runnable { failed(attempt) }
     private var child: Process? = null
     var hostname by mutableStateOf("")
         private set
@@ -221,33 +223,112 @@ private class PhoneTunnel(val app: Context, edit: Boolean, preview: Boolean, val
         current = this
         McpKeepAlive.start(app, 0)
         if (closed) return
+        startAttempt()
+    }
+
+    // Only the main thread changes attempts. Never rotate a published host.
+    private fun failed(id: Int) {
+        if (closed || current !== this || id != attempt) return
+        if (hostname.isNotEmpty() || id >= 2) {
+            finish(R.string.am_cloud_error)
+            return
+        }
+        main.removeCallbacks(startupTimeout)
+        synchronized(this) {
+            child?.destroyForcibly()
+            child = null
+            startAttempt()
+        }
+    }
+
+    private var serverReady = false
+
+    @Synchronized
+    private fun startAttempt() {
+        val id = attempt + 1
+        attempt = id
         main.postDelayed(startupTimeout, 75000L)
         kotlin.concurrent.thread(isDaemon = true, name = "AMCloud") {
             try {
-                synchronized(this) { if (closed || !server.start()) return@thread }
-                val tunnel = launchProcess() ?: return@thread
+                val tunnel = synchronized(this) {
+                    if (closed || id != attempt) return@thread
+                    if (!serverReady && !server.start()) {
+                        main.post { finish(R.string.am_cloud_error) }
+                        return@thread
+                    }
+                    serverReady = true
+                    launchProcess() ?: return@thread
+                }
                 var host = ""
                 var registered = false
+                var checking = false
                 val pattern = Regex("""https://([a-z0-9-]+\.trycloudflare\.com)\b""")
                 tunnel.inputStream.bufferedReader().useLines { lines ->
                     for (line in lines) {
                         if (closed) break
+                        if (checking) continue
                         pattern.find(line)?.let { host = it.groupValues[1] }
                         if ("Registered tunnel connection" in line) registered = true
                         if (registered && host.isNotEmpty()) {
-                            val ready = host
-                            main.post {
-                                main.removeCallbacks(startupTimeout)
-                                if (!closed) hostname = ready
-                            }
-                            registered = false
+                            checking = true
+                            verify(tunnel, host, id)
                         }
                     }
                 }
             } catch (_: Exception) {
             } finally {
-                main.post { finish(R.string.am_cloud_error) }
+                main.post { failed(id) }
             }
+        }
+    }
+
+    // Keep draining cloudflared logs while waiting for DNS and HTTPS.
+    private fun verify(process: Process, host: String, id: Int) {
+        kotlin.concurrent.thread(isDaemon = true, name = "AMCloudCheck") {
+            while (!closed && process.isAlive) {
+                if (reachable(host)) {
+                    main.post {
+                        if (!closed && current === this && attempt == id && process.isAlive) {
+                            main.removeCallbacks(startupTimeout)
+                            hostname = host
+                        }
+                    }
+                    return@thread
+                }
+                Thread.sleep(4000L)
+            }
+        }
+    }
+
+    // The cloud route rejects anonymous requests before dispatching any tool.
+    private fun reachable(host: String): Boolean {
+        return try {
+            val conn = java.net.URL("https://$host/mcp").openConnection() as java.net.HttpURLConnection
+            try {
+                conn.instanceFollowRedirects = false
+                conn.useCaches = false
+                conn.connectTimeout = 4000
+                conn.readTimeout = 4000
+                conn.requestMethod = "POST"
+                conn.doOutput = true
+                conn.setRequestProperty("Content-Type", "application/json")
+                conn.setFixedLengthStreamingMode(2)
+                conn.outputStream.use { it.write("{}".toByteArray()) }
+                conn.responseCode == 401 && conn.errorStream?.bufferedReader()?.use {
+                    val body = CharArray(1024)
+                    var count = 0
+                    while (count < body.size) {
+                        val n = it.read(body, count, body.size - count)
+                        if (n < 0) break
+                        count += n
+                    }
+                    count > 0 && String(body, 0, count).contains("-32001")
+                } == true
+            } finally {
+                conn.disconnect()
+            }
+        } catch (_: Exception) {
+            false
         }
     }
 
